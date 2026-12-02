@@ -1,0 +1,140 @@
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --dark: #0f172a;
+    --white: #ffffff;
+    --gray: #6b7280;
+    --border: #e5e7eb;
+    --bg: #f9fafb;
+    --font: 'Inter', sans-serif;
+}
+
+body {
+    background: var(--bg);
+    font-family: var(--font);
+}
+
+
+/* set para los textos */
+h1 {
+    font-size: 2rem;
+    color: var(--dark);
+    margin-bottom: 20px;
+}
+
+h2 {
+    font-size: 1.75rem;
+    color: var(--dark);
+    margin: 30px 0 15px;
+}
+
+h3 {
+    font-size: 1.5rem;
+    color: var(--dark);
+}
+
+p {
+    font-size: 1rem;
+    color: var(--gray);
+}
+
+label {
+    font-size: 0.95rem;
+    color: var(--dark);
+}
+
+/*Contenedor main*/
+
+main {
+    max-width: 900px;
+    margin: 40px auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+/* formulario */
+.formulario {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+/* CAMPOS */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* cajas de inputs */
+input {
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    font-size: 0.95rem;
+    outline: none;
+}
+
+input:focus {
+    border-color: #3b82f6;
+}
+
+/* BOTÓN */
+button {
+    width: fit-content;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    background: var(--dark);
+    color: var(--white);
+    cursor: pointer;
+    font-size: 0.95rem;
+    margin-top: 10px;
+    transition: 0.2s;
+    justify-self: start;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+/* TABLA */
+.tabla {
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+th {
+    background: #f1f5f9;
+    color: var(--dark);
+}
+
+td {
+    border-top: 1px solid var(--border);
+}
+
+/* TEXTO VACÍO */
+.tabla p {
+    padding: 30px;
+    text-align: center;
+}

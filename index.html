@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prestamos</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+    <main>
+        <h1>Gestor de Préstamos</h1>
+
+        <h2>Nuevo préstamo</h2>
+
+        <form class="formulario" id="formulario">
+
+            <div class="campo">
+                <label for="cliente">Cliente</label>
+                <input id="cliente" type="text" required maxlength="30" placeholder="Carlos Martínez"
+                    pattern="[A-Za-zÁÉÍÓÚáéíóúñÑ\s]+" title="Solo letras y espacios">
+            </div>
+
+            <div class="campo">
+                <label for="monto">Monto</label>
+                <input id="monto" type="text" required inputmode="decimal" placeholder="100.00">
+            </div>
+
+            <div class="campo">
+                <label for="interes">Interés (% anual)</label>
+                <input id="interes" type="text" required inputmode="decimal" placeholder="12.50">
+            </div>
+
+            <div class="campo">
+                <label for="plazo">Plazo meses</label>
+                <input id="plazo" type="text" required inputmode="numeric" placeholder="12">
+            </div>
+
+            <button type="submit">Agregar préstamo</button>
+
+        </form>
+
+        <h2>Préstamos activos</h2>
+        <p>0 préstamos</p>
+
+        <div class="tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Monto</th>
+                        <th>Interés</th>
+                        <th>Cuota mensual</th>
+                        <th>Total a pagar</th>
+                    </tr>
+                </thead>
+                <tbody id="listaPrestamos">
+                    <!-- datos dinámicos -->
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</body>
+
+</html>
+
