@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prestamos</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>Préstamos</title>
+    <link rel="stylesheet" href="css/styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="script.js" defer></script>
+    <script type="module" src="js/main.js"></script>
 </head>
 
 <body>
@@ -16,37 +16,38 @@
 
         <h2>Nuevo préstamo</h2>
 
-        <form class="formulario" id="formulario">
+        <form class="loan-form" id="loan-form">
 
-            <div class="campo">
-                <label for="cliente">Cliente</label>
-                <input id="cliente" type="text" required maxlength="30" placeholder="Carlos Martínez"
-                    pattern="[A-Za-zÁÉÍÓÚáéíóúñÑ\s]+" title="Solo letras y espacios">
+            <div class="field">
+                <label for="borrower">Cliente</label>
+                <input id="borrower" type="text" required maxlength="30" placeholder="Carlos Martínez"
+                    title="Solo letras y espacios">
             </div>
 
-            <div class="campo">
-                <label for="monto">Monto</label>
-                <input id="monto" type="text" required inputmode="decimal" placeholder="100.00">
+            <div class="field">
+                <label for="amount">Monto</label>
+                <input id="amount" type="text" required inputmode="decimal" placeholder="100.00">
             </div>
 
-            <div class="campo">
-                <label for="interes">Interés (% anual)</label>
-                <input id="interes" type="text" required inputmode="decimal" placeholder="12.50">
+            <div class="field">
+                <label for="annual-rate">Interés (% anual)</label>
+                <input id="annual-rate" type="text" required inputmode="decimal" placeholder="12.50">
             </div>
 
-            <div class="campo">
-                <label for="plazo">Plazo meses</label>
-                <input id="plazo" type="text" required inputmode="numeric" placeholder="12">
+            <div class="field">
+                <label for="months">Plazo meses</label>
+                <input id="months" type="text" required inputmode="numeric" placeholder="12">
             </div>
 
             <button type="submit">Agregar préstamo</button>
 
         </form>
+        <p id="storage-message" role="alert" hidden></p>
 
         <h2>Préstamos activos</h2>
-        <p>0 préstamos</p>
+        <span id="loan-count" aria-live="polite">0 préstamos</span>
 
-        <div class="tabla">
+        <div class="table-container">
             <table>
                 <thead>
                     <tr>
@@ -57,8 +58,8 @@
                         <th>Total a pagar</th>
                     </tr>
                 </thead>
-                <tbody id="listaPrestamos">
-                    <!-- datos dinámicos -->
+                <tbody id="loan-list">
+                    <!-- Loan rows are rendered here. -->
                 </tbody>
             </table>
         </div>

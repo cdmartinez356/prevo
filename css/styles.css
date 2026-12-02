@@ -19,7 +19,6 @@ body {
 }
 
 
-/* set para los textos */
 h1 {
     font-size: 2rem;
     color: var(--dark);
@@ -47,7 +46,6 @@ label {
     color: var(--dark);
 }
 
-/*Contenedor main*/
 
 main {
     max-width: 900px;
@@ -59,21 +57,18 @@ main {
 }
 
 
-/* formulario */
-.formulario {
+.loan-form {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
 }
 
-/* CAMPOS */
-.campo {
+.field {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-/* cajas de inputs */
 input {
     padding: 12px;
     border-radius: 8px;
@@ -86,7 +81,6 @@ input:focus {
     border-color: #3b82f6;
 }
 
-/* BOTÓN */
 button {
     width: fit-content;
     padding: 12px 20px;
@@ -105,8 +99,7 @@ button:hover {
     opacity: 0.85;
 }
 
-/* TABLA */
-.tabla {
+.table-container {
     margin-top: 20px;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -133,8 +126,7 @@ td {
     border-top: 1px solid var(--border);
 }
 
-/* TEXTO VACÍO */
-.tabla p {
+.table-container p {
     padding: 30px;
     text-align: center;
 }
