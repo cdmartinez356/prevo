@@ -99,11 +99,29 @@ button:hover {
     opacity: 0.85;
 }
 
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 8px;
+}
+
+button.secondary {
+    background: var(--white);
+    color: var(--dark);
+    border: 1px solid var(--border);
+}
+
+.row-actions button {
+    padding: 6px 10px;
+    margin: 2px;
+    font-size: inherit;
+}
+
 .table-container {
     margin-top: 20px;
     border: 1px solid var(--border);
     border-radius: 12px;
-    overflow: hidden;
+    overflow-x: auto;
 }
 
 table {

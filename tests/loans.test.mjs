@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseLoanInput } from "../js/validation.js";
 import { calculateLoan } from "../js/loans.js";
-import { loadLoans, saveLoan } from "../js/storage.js";
+import { loadLoans, saveLoan, updateLoan, deleteLoan } from "../js/storage.js";
 
 test("comma and point inputs produce identical integer values", function () {
     const comma = parseLoanInput("  Prueba   Álvarez  ", "12,5", "0,25", "12");
@@ -63,31 +63,133 @@ test("installments always add up to the rounded total", function () {
     }
 });
 
-test("storage restores records and preserves data on failure", function () {
-    // Stand in for the browser's storage, so tests only touch fictional data.
+const STORAGE_KEY = "gestor-prestamos.loans.v1";
+const first = parseLoanInput("Prueba Uno", "100", "0", "3").loan;
+const second = parseLoanInput("Prueba Dos", "12,50", "12.5", "12").loan;
+
+function useTestStorage() {
     const saved = new Map();
     const storage = {
         getItem(key) { return saved.get(key) ?? null; },
         setItem(key, value) { saved.set(key, value); }
     };
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage });
-    assert.deepEqual(loadLoans(), []);
-    const first = parseLoanInput("Prueba Uno", "100", "0", "3").loan;
-    const second = parseLoanInput("Prueba Dos", "12,50", "12.5", "12").loan;
-    saveLoan(first);
-    saveLoan(second);
-    assert.deepEqual(loadLoans(), [first, second]);
+    return storage;
+}
 
-    const key = Array.from(saved.keys())[0];
+test("storage restores records and preserves unreadable data", function () {
+    const storage = useTestStorage();
+    assert.deepEqual(loadLoans(), []);
+    saveLoan(first);
+    const saved = saveLoan(second);
+    assert.deepEqual(loadLoans(), saved);
+    assert.equal(saved.length, 2);
+
     for (const invalid of ["{", "null", "{}", "[null]", '[{"borrower":"Prueba"}]']) {
-        saved.set(key, invalid);
+        storage.setItem(STORAGE_KEY, invalid);
         assert.throws(loadLoans);
         assert.throws(() => saveLoan(first));
-        assert.equal(saved.get(key), invalid);
+        assert.throws(() => updateLoan(saved[0].id, first));
+        assert.throws(() => deleteLoan(saved[1].id));
+        assert.equal(storage.getItem(STORAGE_KEY), invalid);
     }
+});
 
-    saved.set(key, JSON.stringify([first]));
+test("identical loans get distinct persistent IDs, even after a generated collision", function (t) {
+    useTestStorage();
+    let calls = 0;
+    t.mock.method(crypto, "getRandomValues", function (numbers) {
+        calls++;
+        numbers[0] = calls <= 2 ? 1 : 2;
+        return numbers;
+    });
+    const [original] = saveLoan(first);
+    const loans = saveLoan({ ...first, id: original.id });
+    assert.equal(calls, 3);
+    assert.equal(loans[0].id, original.id);
+    assert.notEqual(loans[1].id, original.id);
+    assert.deepEqual(loadLoans(), loans);
+});
+
+test("migration preserves old records, valid IDs and row order and only writes once", function () {
+    const storage = useTestStorage();
+    const records = [first, { ...second, id: "existing" }, { ...first, id: "existing" }];
+    storage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+    const loans = loadLoans();
+    assert.equal(loans[1].id, "existing");
+    assert.equal(new Set(loans.map(loan => loan.id)).size, 3);
+    loans.forEach(function (loan, index) {
+        assert.ok(loan.id);
+        assert.deepEqual(loan, { ...records[index], id: loan.id });
+    });
+    assert.deepEqual(JSON.parse(storage.getItem(STORAGE_KEY)), loans);
+    storage.setItem = function () { assert.fail("A second read should not write"); };
+    assert.deepEqual(loadLoans(), loans);
+});
+
+test("editing targets the ID, keeps row order and recalculates from the saved inputs", function () {
+    useTestStorage();
+    saveLoan(first);
+    const [original, other] = saveLoan(first);
+    const changes = parseLoanInput("Prueba Tres", "150,00", "12", "6").loan;
+    updateLoan(original.id, { ...changes, id: other.id });
+
+    const loans = loadLoans();
+    assert.deepEqual(loans, [{ ...changes, id: original.id }, other]);
+    assert.deepEqual(calculateLoan(loans[0]), {
+        totalCents: 15900, installmentCents: 2650, extraCentMonths: 0
+    });
+});
+
+test("deletion removes only the selected loan and persists the empty list", function () {
+    useTestStorage();
+    saveLoan(first);
+    const [original, other] = saveLoan(first);
+    assert.deepEqual(deleteLoan(other.id), [original]);
+    assert.deepEqual(loadLoans(), [original]);
+    assert.throws(() => deleteLoan(other.id));
+    deleteLoan(original.id);
+    assert.deepEqual(loadLoans(), []);
+});
+
+test("invalid changes and unknown IDs leave stored data unchanged", function () {
+    const storage = useTestStorage();
+    const [original] = saveLoan(first);
+    const before = storage.getItem(STORAGE_KEY);
+    const invalid = { ...first, months: 0 };
+    assert.throws(() => updateLoan(original.id, invalid));
+    assert.throws(() => saveLoan(invalid));
+    assert.throws(() => updateLoan("missing", second));
+    assert.throws(() => deleteLoan("missing"));
+    assert.equal(storage.getItem(STORAGE_KEY), before);
+});
+
+test("failed writes preserve previous records during migration, creation, editing and deletion", function () {
+    const storage = useTestStorage();
+    const original = { ...first, id: "existing" };
+    const before = JSON.stringify([original, second]);
+    storage.setItem(STORAGE_KEY, before);
     storage.setItem = function () { throw new Error("Storage full"); };
-    assert.throws(() => saveLoan(second));
-    assert.deepEqual(loadLoans(), [first]);
+
+    for (const operation of [
+        loadLoans,
+        () => saveLoan(second),
+        () => updateLoan(original.id, second),
+        () => deleteLoan(original.id)
+    ]) {
+        assert.throws(operation, /Storage full/);
+        assert.equal(storage.getItem(STORAGE_KEY), before);
+    }
+});
+
+test("a failed read stops mutations before writing anything", function () {
+    const storage = useTestStorage();
+    let writes = 0;
+    storage.getItem = function () { throw new Error("Storage unavailable"); };
+    storage.setItem = function () { writes++; };
+    assert.throws(() => saveLoan(first), /Storage unavailable/);
+    assert.throws(() => updateLoan("existing", first), /Storage unavailable/);
+    assert.throws(() => deleteLoan("existing"), /Storage unavailable/);
+    assert.equal(writes, 0);
 });

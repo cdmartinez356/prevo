@@ -14,9 +14,9 @@
     <main>
         <h1>Gestor de Préstamos</h1>
 
-        <h2>Nuevo préstamo</h2>
+        <h2 id="form-title">Nuevo préstamo</h2>
 
-        <form class="loan-form" id="loan-form">
+        <form class="loan-form" id="loan-form" aria-labelledby="form-title">
 
             <div class="field">
                 <label for="borrower">Cliente</label>
@@ -39,7 +39,10 @@
                 <input id="months" type="text" required inputmode="numeric" placeholder="12">
             </div>
 
-            <button type="submit">Agregar préstamo</button>
+            <div class="form-actions">
+                <button type="submit" id="submit-loan">Agregar préstamo</button>
+                <button type="button" id="cancel-edit" class="secondary" hidden>Cancelar edición</button>
+            </div>
 
         </form>
         <p id="storage-message" role="alert" hidden></p>
@@ -56,6 +59,7 @@
                         <th>Interés</th>
                         <th>Cuota mensual</th>
                         <th>Total a pagar</th>
+                        <th scope="col">Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="loan-list">
