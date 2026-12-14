@@ -9,14 +9,8 @@ function formatMoney(cents) {
 }
 
 function formatInstallments(result, months) {
-    const regularAmount = formatMoney(result.installmentCents);
-    if (result.extraCentMonths === 0) {
-        return regularAmount;
-    }
-
-    const higherAmount = formatMoney(result.installmentCents + 1);
-    const regularMonths = months - result.extraCentMonths;
-    return `${result.extraCentMonths} × ${higherAmount} + ${regularMonths} × ${regularAmount}`;
+    const averageCents = Math.round(result.totalCents / months);
+    return formatMoney(averageCents);
 }
 
 function createActionButton(label, loan, onClick) {
