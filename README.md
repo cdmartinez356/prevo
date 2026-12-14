@@ -1,137 +1,173 @@
 # Loan Manager
 
-A Spanish-language web application for registering, editing and deleting fictional loans and calculating simple interest. Built with HTML, CSS and vanilla JavaScript.
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E)
+![Tests](https://img.shields.io/badge/tests-15%20passing-brightgreen)
+![Status](https://img.shields.io/badge/status-functional%20prototype-lightgrey)
+
+A lightweight, Spanish-language web application for managing fictional loans and calculating simple interest, built with HTML, CSS and vanilla JavaScript.
+
+This project was developed to explore frontend development, modular architecture, financial calculations, browser-based persistence and software testing without relying on external frameworks or libraries.
 
 ## Project Status
 
-- Latest tagged version: `v0.1.0`
-- Development target: `v0.2.0` (unreleased)
-- Stage: Functional Alpha (pre-MVP)
+- **Version:** v0.2.0
+- **Stage:** Functional prototype (pre-MVP)
+- **Development status:** Prototype completed
+
+This repository represents the initial development stage of **Prevo**, a separate project that will continue exploring loan management with a redesigned user interface and an expanded product vision.
+
+## Features
+
+- Create, view, edit and delete loans (CRUD).
+- Calculate simple annual interest.
+- Display estimated monthly installments and total repayment amounts.
+- Validate borrower names, amounts, interest rates and loan terms.
+- Accept decimal commas and points.
+- Persist records using localStorage.
+- Assign unique and persistent loan identifiers.
+- Migrate records from previous versions.
+- Confirm destructive actions before deleting records.
+- Handle storage failures while preserving existing data.
+- Validate core functionality through 15 automated regression tests.
+
+## Technologies
+
+| Technology | Purpose |
+| --- | --- |
+| HTML5 | Application structure |
+| CSS3 | Layout and visual presentation |
+| JavaScript (ES6+) | Application logic and DOM manipulation |
+| ES Modules | Modular architecture |
+| localStorage | Client-side data persistence |
+| Node.js | Automated testing |
+| Git | Version control |
 
 ## Getting Started
 
-Open the repository folder in VS Code. Right-click `index.html` and choose **Open with Live Server**. The browser loads the JavaScript modules over HTTP.
+Clone the repository:
 
-Alternatively, run the following command in the project folder if Python is installed, then open <http://localhost:8000/>.
+```bash
+git clone https://github.com/cdmartinez356/gestor-prestamos.git
+cd gestor-prestamos
+```
 
-```sh
+Open the project in Visual Studio Code and launch `index.html` using the Live Server extension.
+
+Alternatively, if Python is installed, start a local HTTP server:
+
+```bash
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-The application runs directly in a modern browser and requires no package installation or build step.
+Open `http://localhost:8000` in your browser.
 
-## Registering a Loan
+No package installation, backend server or build process is required.
+
+## Input Validation
 
 | Field | Accepted values |
 | --- | --- |
-| Borrower | Up to 30 characters, using letters from the Spanish alphabet and spaces |
-| Amount | $1 to $100,000 |
-| Annual interest rate | 0% to 100% |
-| Term | 1 to 60 whole months |
+| Borrower | Up to 30 characters, using Spanish alphabet letters and spaces |
+| Amount | $1–$100,000 |
+| Annual interest rate | 0%–100% |
+| Loan term | 1–60 whole months |
 
-Amounts and rates accept a comma or a point as the decimal separator, with up to two decimal places. Enter `1250,50` or `1250.50` for the same amount. Thousands separators and mixed separators are rejected.
+Amounts and interest rates support up to two decimal places. Both decimal commas and points are accepted, while thousands separators and malformed values are rejected.
 
-A successful submission adds a table row, updates the active loan count and clears the form. Reloading the page restores the rows and their count.
+## Financial Calculations
 
-## Editing and Deleting Loans
-
-- Choose **Editar** on a row to fill the existing form with that loan. **Guardar cambios** validates the fields, updates the same record and recalculates the total and installments. Its position and the loan count stay the same.
-- **Cancelar edición** discards the draft and returns the form to registration mode.
-- Choose **Eliminar** and confirm the borrower and amount in the browser dialog. The row disappears and the count decreases after the deletion is saved. Dismissing the dialog keeps the row and the current draft.
-
-## Calculations and Rounding
-
-Interest is calculated on the original principal for the entire term:
+The application uses a simple interest model:
 
 ```text
-interest = principal × (annual rate / 100) × (months / 12)
-total = principal + interest
+Interest = Principal × (Annual Rate / 100) × (Months / 12)
+
+Total = Principal + Interest
+
+Estimated Monthly Installment = Total / Months
 ```
 
-The application stores the amount in cents and the annual rate in hundredths of a percentage point. For example, $12.50 becomes `1250` cents, and 12.50% becomes `1250` rate units. Interest rounds to the nearest cent once, with half a cent rounded up.
+Monetary values are represented internally as integer cents to minimize floating-point rounding issues.
 
-If the total cannot be divided evenly, the first installments receive one extra cent each until the remainder is allocated. For a fictional $100 loan at 0% over three months, the table shows `1 × $33.34 + 2 × $33.33`. These payments add up to exactly $100.
+When a total cannot be divided evenly, the calculation logic distributes the remaining cents across the first installments.
 
-## Local Storage
+For example, a $100 loan at 0% interest over three months:
 
-The browser saves each loan's ID, borrower, amount, annual rate and term in the existing JSON array under `gestor-prestamos.loans.v1`. Each new ID is checked against the list. An ID identifies the same loan even if its borrower changes or two rows have identical values. Totals, installments and the count are calculated from the stored inputs.
+| Concept | Amount |
+| --- | ---: |
+| Principal | $100.00 |
+| Interest | $0.00 |
+| Estimated monthly installment | $33.33 |
+| Total repayment | $100.00 |
 
-When an older list is opened, the app validates every record before adding missing IDs. It preserves existing unique IDs and row order. If an ID appears twice, the first record keeps it and the later record receives a new one. The entire migration is saved in one write. Later reads reuse the saved IDs.
-
-Use the same browser profile, address and port to reopen the list. Clearing site data removes the records. Make changes from one tab at a time because simultaneous writes can overwrite each other. If a read or write fails, the app displays an error and preserves the previous stored data and the current form values.
+The interface displays the rounded monthly estimate, while the internal calculation preserves the exact distribution of cents.
 
 ## Project Structure
 
-| File | Responsibility |
+```text
+gestor-prestamos/
+├── css/
+│   └── styles.css
+├── js/
+│   ├── loans.js
+│   ├── main.js
+│   ├── storage.js
+│   ├── ui.js
+│   └── validation.js
+├── tests/
+│   └── loans.test.mjs
+├── index.html
+└── README.md
+```
+
+| Module | Responsibility |
 | --- | --- |
-| `index.html` | Spanish form, counter and table |
-| `css/styles.css` | Layout, typography and colors |
-| `js/main.js` | Load records, switch form modes and coordinate registration, editing and confirmed deletion |
-| `js/validation.js` | Validate input and convert decimals to integer units |
-| `js/loans.js` | Calculate simple interest, total and monthly installments |
-| `js/storage.js` | Assign persistent IDs, migrate older records and save changes to the local list |
-| `js/ui.js` | Display records, row actions, count and storage messages |
-| `tests/loans.test.mjs` | Regression tests using Node's built-in test runner |
-| `README.md` | Setup, calculation rules and roadmap |
+| `main.js` | Application coordination and form management |
+| `loans.js` | Financial calculations and rounding |
+| `storage.js` | Persistence, identifiers and data migration |
+| `validation.js` | Input validation and normalization |
+| `ui.js` | DOM rendering and user interface updates |
 
-## Verification
+## Testing
 
-Run the regression suite with Node.js 24:
+Run the regression suite using Node.js 24:
 
-```sh
+```bash
 node --test tests/loans.test.mjs
 ```
 
-For a manual check, open the app through Live Server in a fresh browser profile:
+Latest verified results:
 
-1. Register two fictional loans for the same borrower. Check that the count is two.
-2. Edit one loan, change its amount and cancel. Check that both original rows remain.
-3. Edit that row again and save $150 at 12% for six months. Check that the total is $159, the monthly installment is $26.50 and the other row is unchanged.
-4. Reload and verify both rows. Dismiss a deletion once, then confirm it. Reload again and verify the remaining row and the singular count.
+```text
+Tests:   15
+Passed:  15
+Failed:   0
+```
 
-## Roadmap
+The test suite covers input validation, financial calculations, rounding, persistent identifiers, data migration, editing, deletion and storage failures.
 
-### Phase 1 — Prototype Improvements
+## Limitations
 
-- [x] Build the form, table and basic interface.
-- [x] Set the document language to Spanish.
-- [x] Update the counter from the displayed loan list.
-- [x] Validate amounts, rates and terms, including decimal commas and points.
-- [x] Review simple interest and distribute rounding remainders.
-- [x] Restore records from localStorage.
-- [x] Separate JavaScript responsibilities with ES modules.
-- [x] Add regression tests for validation, calculations and storage.
+- Data is stored locally in the browser.
+- Records are not synchronized across devices.
+- Simultaneous changes from multiple tabs may overwrite data.
+- Clearing browser site data removes stored records.
+- No authentication, backend database or payment tracking is included.
+- The monthly installment displayed is an estimate rounded to two decimal places.
 
-### Phase 2 — Loan Management
+This project is intended for educational and demonstration purposes. It is not a production-ready financial system and should not be used to store sensitive or real financial information.
 
-- [x] Assign persistent unique identifiers and migrate existing records.
-- [x] Edit loans, recalculate installments and cancel edits.
-- [x] Confirm deletions, save the remaining records and refresh the count.
-- [ ] Add dates and due dates.
-- [ ] Manage payments and outstanding balances.
-- [ ] Implement loan statuses.
-- [ ] Add search and filtering.
+## Version History
 
-### Phase 3 — UI/UX Improvements
-
-- [ ] Redesign the interface in Figma.
-- [ ] Implement responsive design.
-- [ ] Add a statistics dashboard.
-- [ ] Improve accessibility.
-- [ ] Add inline field validation messages.
-
-### Phase 4 — MVP Preparation
-
-- [ ] Automate end-to-end browser tests.
-- [ ] Expand documentation as loan management features are added.
-- [ ] Deploy a live demo.
-
-## Development Workflow
-
-- `main` holds stable versions.
-- `develop` integrates reviewed work.
-- Topic branches hold fixes, refactors and new features.
+| Version | Description |
+| --- | --- |
+| v0.1.0 | Initial functional loan management prototype |
+| v0.2.0 | Modular architecture, validation, persistence, CRUD operations, improved installment presentation and automated testing |
 
 ## Author
 
-Carlos Daniel Martínez, Systems Engineering Student. [GitHub profile](https://github.com/cdmartinez356)
+**Carlos Daniel Martínez**
+
+Systems Engineering Student — Frontend Development & UI/UX Design.
+
+[GitHub Profile](https://github.com/cdmartinez356)
