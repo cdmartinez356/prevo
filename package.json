@@ -1,0 +1,36 @@
+{
+  "name": "prestamos",
+  "version": "1.0.0",
+  "description": "![Version](https://img.shields.io/badge/version-0.2.0-blue)\r ![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E)\r ![Tests](https://img.shields.io/badge/tests-15%20passing-brightgreen)\r ![Status](https://img.shields.io/badge/status-functional%20prototype-lightgrey)",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/loans.test.mjs",
+    "dev": "vite"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cdmartinez356/gestor-prestamos.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/cdmartinez356/gestor-prestamos/issues"
+  },
+  "homepage": "https://github.com/cdmartinez356/gestor-prestamos#readme",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
