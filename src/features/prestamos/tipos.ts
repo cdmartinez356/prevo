@@ -14,3 +14,7 @@ export interface ResultadoPrestamo {
     cuotaCentavos: number;
     mesesConCentavoExtra: number;
 }
+
+export type ResultadoValidacion =
+    | { valido: true; prestamo: DatosPrestamo }
+    | { valido: false; error: string };
