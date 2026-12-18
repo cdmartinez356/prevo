@@ -2,7 +2,6 @@
   "name": "prevo",
   "version": "0.3.0-dev.0",
   "description": "Gestor de prestamos desarrollado con React y TypeScript",
-  "main": "index.js",
   "directories": {
     "test": "tests"
   },
