@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cargarPrestamos, crearPrestamo, actualizarPrestamo, eliminarPrestamo } from "../src/features/prestamos/almacenamiento.ts";
+import { calcularPrestamo } from "../src/features/prestamos/calculos.ts";
 
 
 const CLAVE = "gestor-prestamos.loans.v1";
@@ -114,13 +115,13 @@ test("Rechaza registros almacenados inválidos", (t) => {
 });
 
 test("Repara IDs ausentes y duplicados sin alterar el orden", (t) => {
-    const contenido = JSON.stringify([
+    const registros = [
         { ...registro },
         { ...registro, borrower: "Daniel", id: "existente" },
         { ...registro, borrower: "Ana", id: "existente" }
-    ]);
+    ];
 
-    const storage = simularAlmacenamiento(t, contenido);
+    const storage = simularAlmacenamiento(t, JSON.stringify(registros));
     const prestamos = cargarPrestamos();
 
     assert.deepEqual(
@@ -130,6 +131,14 @@ test("Repara IDs ausentes y duplicados sin alterar el orden", (t) => {
 
     assert.equal(prestamos[1].id, "existente");
     assert.equal(new Set(prestamos.map(p => p.id)).size, 3);
+    assert.ok(prestamos.every(prestamo => prestamo.id));
+    assert.deepEqual(
+        JSON.parse(storage.obtenerContenido()),
+        registros.map((original, indice) => ({
+            ...original,
+            id: prestamos[indice].id
+        }))
+    );
     assert.equal(storage.obtenerEscrituras(), 1);
 
     assert.deepEqual(cargarPrestamos(), prestamos);
@@ -165,6 +174,21 @@ const datosValidos = {
     meses: 12
 };
 
+test("Protege los datos ilegibles durante la carga y las operaciones CRUD", async (t) => {
+    for (const contenido of ["{", "null", "{}", "[null]", '[{"borrower":"Prueba"}]']) {
+        await t.test(contenido, (subprueba) => {
+            const storage = simularAlmacenamiento(subprueba, contenido);
+
+            assert.throws(() => cargarPrestamos());
+            assert.throws(() => crearPrestamo(datosValidos));
+            assert.throws(() => actualizarPrestamo("id-1", datosValidos));
+            assert.throws(() => eliminarPrestamo("id-1"));
+            assert.equal(storage.obtenerContenido(), contenido);
+            assert.equal(storage.obtenerEscrituras(), 0);
+        });
+    }
+});
+
 test("Crea préstamos con identificadores diferentes", (t) => {
     simularAlmacenamiento(t);
 
@@ -188,11 +212,12 @@ test("Genera otro identificador si ocurre una colisión", (t) => {
         return arreglo;
     });
 
-    const prestamos = crearPrestamo(datosValidos);
+    const prestamos = crearPrestamo({ ...datosValidos, id: "1-2" });
 
     assert.equal(prestamos[0].id, "1-2");
     assert.equal(prestamos[1].id, "3-4");
     assert.equal(intentos, 2);
+    assert.deepEqual(cargarPrestamos(), prestamos);
 });
 
 test("Actualiza el préstamo correcto conservando su ID y orden", (t) => {
@@ -201,15 +226,26 @@ test("Actualiza el préstamo correcto conservando su ID y orden", (t) => {
         { ...registro, id: "id-2" }
     ]));
 
-    const prestamos = actualizarPrestamo("id-2", {
+    const cambios = {
         ...datosValidos,
-        montoCentavos: 70000
-    });
+        prestatario: "Ana",
+        montoCentavos: 15000,
+        tasaAnualCentesimas: 1200,
+        meses: 6
+    };
+    const prestamos = actualizarPrestamo("id-2", { ...cambios, id: "id-1" });
 
-    assert.equal(prestamos[0].montoCentavos, 50000);
-    assert.equal(prestamos[1].montoCentavos, 70000);
-    assert.equal(prestamos[1].id, "id-2");
-    assert.deepEqual(cargarPrestamos(), prestamos);
+    const guardados = cargarPrestamos();
+    assert.deepEqual(guardados, prestamos);
+    assert.deepEqual(guardados, [
+        { ...datosValidos, id: "id-1" },
+        { ...cambios, id: "id-2" }
+    ]);
+    assert.deepEqual(calcularPrestamo(guardados[1]), {
+        totalCentavos: 15900,
+        cuotaCentavos: 2650,
+        mesesConCentavoExtra: 0
+    });
 });
 
 test("Elimina únicamente el préstamo seleccionado", (t) => {
@@ -222,9 +258,12 @@ test("Elimina únicamente el préstamo seleccionado", (t) => {
 
     assert.equal(prestamos.length, 1);
     assert.equal(prestamos[0].id, "id-2");
+    assert.deepEqual(cargarPrestamos(), prestamos);
+    assert.throws(() => eliminarPrestamo("id-1"));
 
     assert.deepEqual(eliminarPrestamo("id-2"), []);
     assert.equal(storage.obtenerContenido(), "[]");
+    assert.deepEqual(cargarPrestamos(), []);
 });
 
 test("Rechaza operaciones inválidas sin modificar los datos", (t) => {
@@ -253,20 +292,23 @@ test("Rechaza operaciones inválidas sin modificar los datos", (t) => {
 
 test("Conserva los datos si falla una operación de escritura", (t) => {
     const contenido = JSON.stringify([
-        { ...registro, id: "id-1" }
+        { ...registro, id: "id-1" },
+        { ...registro, borrower: "Daniel" }
     ]);
 
     const storage = simularAlmacenamiento(t, contenido, {
         fallarEscritura: true
     });
 
-    assert.throws(() => crearPrestamo(datosValidos));
-
-    assert.throws(() => actualizarPrestamo("id-1", datosValidos));
-
-    assert.throws(() => eliminarPrestamo("id-1"));
-
-    assert.equal(storage.obtenerContenido(), contenido);
+    for (const operacion of [
+        cargarPrestamos,
+        () => crearPrestamo(datosValidos),
+        () => actualizarPrestamo("id-1", datosValidos),
+        () => eliminarPrestamo("id-1")
+    ]) {
+        assert.throws(operacion, /Error de escritura/);
+        assert.equal(storage.obtenerContenido(), contenido);
+    }
 });
 
 test("Impide modificaciones cuando falla la lectura", (t) => {

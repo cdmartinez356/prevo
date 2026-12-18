@@ -181,6 +181,60 @@ test("Rechaza plazos con decimales", () => {
     assert.equal(resultado.valido, false);
 });
 
+test("Valida el nombre normalizado y su límite de 30 caracteres", () => {
+    for (const nombre of [" ", "Prueba2", "A".repeat(31), "<b>"]) {
+        assert.equal(
+            procesarEntradaPrestamo(nombre, "100", "12", "1").valido,
+            false,
+            JSON.stringify(nombre)
+        );
+    }
+
+    assert.equal(
+        procesarEntradaPrestamo("A".repeat(30), "100", "12", "1").valido,
+        true
+    );
+});
+
+test("Rechaza formatos decimales ambiguos en el monto y la tasa", () => {
+    const formatosInvalidos = [
+        "", "1.", "1,", "1,2.3", "1.2.3", "1,000", "1 000", "2e2", "-12", "10a"
+    ];
+
+    for (const valor of formatosInvalidos) {
+        assert.equal(
+            procesarEntradaPrestamo("Carlos", valor, "0", "1").valido,
+            false,
+            `Monto: ${JSON.stringify(valor)}`
+        );
+        assert.equal(
+            procesarEntradaPrestamo("Carlos", "1", valor, "1").valido,
+            false,
+            `Tasa: ${JSON.stringify(valor)}`
+        );
+    }
+});
+
+test("Rechaza plazos vacíos, menores a un mes o escritos en notación científica", () => {
+    for (const meses of ["", "0", "-1", "2e1"]) {
+        assert.equal(
+            procesarEntradaPrestamo("Carlos", "500", "10", meses).valido,
+            false,
+            JSON.stringify(meses)
+        );
+    }
+});
+
+test("Rechaza montos que exceden los límites por un centavo", () => {
+    for (const monto of ["0.99", "100000.01"]) {
+        assert.equal(
+            procesarEntradaPrestamo("Carlos", monto, "0", "1").valido,
+            false,
+            monto
+        );
+    }
+});
+
 test("Acepta los límites permitidos", () => {
     const minimo = procesarEntradaPrestamo(
         "Carlos", "1", "0", "1"
