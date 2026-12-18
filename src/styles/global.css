@@ -38,4 +38,5 @@
     /* Feedback */
     --color-feedback-success: var(--color-green);
     --color-feedback-warning: var(--color-yellow);
+    --color-feedback-error: var(--color-red-700);
 }

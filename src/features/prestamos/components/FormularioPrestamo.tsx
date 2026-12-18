@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { Plus, Save } from "lucide-react";
 
@@ -6,7 +6,7 @@ import { Card } from "../../../components/ui/Card";
 import { Input } from "../../../components/ui/Input";
 import { procesarEntradaPrestamo } from "../validaciones";
 import { calcularPrestamo } from "../calculos";
-import type { DatosPrestamo, Prestamo } from "../tipos";
+import type { CampoPrestamo, DatosPrestamo, Prestamo } from "../tipos";
 import { ResumenPrestamo } from "./ResumenPrestamo";
 
 interface FormularioPrestamoProps {
@@ -43,7 +43,9 @@ export function FormularioPrestamo({
         prestamoEnEdicion ? String(prestamoEnEdicion.meses) : ""
     );
 
-    const [error, setError] = useState("");
+    const [campoConError, setCampoConError] = useState<CampoPrestamo | null>(null);
+    const [errorGuardado, setErrorGuardado] = useState("");
+    const idError = useId();
 
     const validacion = procesarEntradaPrestamo(
         prestatario,
@@ -56,12 +58,24 @@ export function FormularioPrestamo({
         ? calcularPrestamo(validacion.prestamo)
         : null;
 
+    const errorCampo = validacion.valido
+        ? undefined
+        : validacion.errores.find(({ campo }) => campo === campoConError);
+    const error = errorCampo?.error ?? errorGuardado;
+
+    function atributosDeError(campo: CampoPrestamo) {
+        return errorCampo?.campo === campo
+            ? { "aria-invalid": true, "aria-describedby": idError }
+            : {};
+    }
+
     function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
 
         evento.preventDefault();
+        setErrorGuardado("");
 
         if (!validacion.valido) {
-            setError(validacion.error);
+            setCampoConError(validacion.campo);
             return;
         }
 
@@ -72,10 +86,10 @@ export function FormularioPrestamo({
             setMonto("");
             setTasaAnual("");
             setMeses("");
-            setError("");
+            setCampoConError(null);
 
         } catch {
-            setError("No se pudo guardar el préstamo. Inténtalo nuevamente.");
+            setErrorGuardado("No se pudo guardar el préstamo. Inténtalo nuevamente.");
         }
 
     }
@@ -91,7 +105,7 @@ export function FormularioPrestamo({
                 <form
                     className="space-y-4"
                     onSubmit={manejarEnvio}
-                    onChange={() => setError("")}
+                    onChange={() => setErrorGuardado("")}
                     autoComplete="off"
                 >
 
@@ -103,6 +117,7 @@ export function FormularioPrestamo({
                         value={prestatario}
                         autoFocus={editando}
                         onChange={(evento) => setPrestatario(evento.target.value)}
+                        {...atributosDeError("prestatario")}
                     />
 
                     <div className="grid gap-4 sm:grid-cols-3">
@@ -117,6 +132,7 @@ export function FormularioPrestamo({
                             sufijo="USD"
                             value={monto}
                             onChange={(evento) => setMonto(evento.target.value)}
+                            {...atributosDeError("monto")}
                         />
 
                         <Input
@@ -128,6 +144,7 @@ export function FormularioPrestamo({
                             sufijo="%"
                             value={tasaAnual}
                             onChange={(evento) => setTasaAnual(evento.target.value)}
+                            {...atributosDeError("tasaAnual")}
                         />
 
                         <Input
@@ -143,6 +160,7 @@ export function FormularioPrestamo({
                             }
                             value={meses}
                             onChange={(evento) => setMeses(evento.target.value)}
+                            {...atributosDeError("meses")}
                         />
 
                     </div>
@@ -174,7 +192,7 @@ export function FormularioPrestamo({
                     </div>
 
                     {error && (
-                        <p role="alert" className="text-sm text-red-700">
+                        <p id={idError} role="alert" className="text-sm text-feedback-error">
                             {error}
                         </p>
                     )}

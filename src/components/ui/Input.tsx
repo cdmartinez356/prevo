@@ -15,12 +15,17 @@ export function Input({
     className = "",
     ...atributos
 }: InputProps) {
+    const invalido = atributos["aria-invalid"];
+    const borde = invalido && invalido !== "false"
+        ? "border-feedback-error focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-feedback-error"
+        : "border-slate focus-within:border-brand-secondary";
+
     return (
         <div>
             <label htmlFor={id} className="mb-1.5 block text-sm">
                 {etiqueta}
             </label>
-            <div className="flex h-11 w-full items-center gap-1 rounded-lg border border-slate px-3 text-sm focus-within:border-brand-secondary">
+            <div className={`flex h-11 w-full items-center gap-1 rounded-lg border px-3 text-sm ${borde}`}>
                 {prefijo && (
                     <span aria-hidden="true" className="shrink-0 select-none text-text-secondary">
                         {prefijo}
