@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { Card } from "../../../components/ui/Card";
+import { IconButton } from "../../../components/ui/IconButton";
 import { formatearMoneda } from "../formato";
 
 import type { Prestamo } from "../tipos";
@@ -36,7 +38,7 @@ export function TablaPrestamos({
     }
 
     return (
-        <section className="rounded-xl border border-border-default p-6">
+        <Card>
 
             <h2 className="mb-4 text-xl font-semibold">
                 Préstamos registrados
@@ -116,23 +118,19 @@ export function TablaPrestamos({
 
                                             <div className="flex items-center gap-2">
 
-                                                <button
-                                                    type="button"
+                                                <IconButton
+                                                    icono={Pencil}
+                                                    variante="marca"
                                                     aria-label={`Editar préstamo de ${prestamo.prestatario}`}
                                                     onClick={() => onEditar(prestamo.id)}
-                                                    className="cursor-pointer rounded-md p-2 text-brand-secondary hover:bg-brand-secondary/10"
-                                                >
-                                                    <Pencil size={18} aria-hidden="true" />
-                                                </button>
+                                                />
 
-                                                <button
-                                                    type="button"
+                                                <IconButton
+                                                    icono={Trash2}
+                                                    variante="destructiva"
                                                     aria-label={`Eliminar préstamo de ${prestamo.prestatario}`}
                                                     onClick={() => confirmarEliminacion(prestamo)}
-                                                    className="cursor-pointer rounded-md p-2 text-text-secondary hover:bg-red-50 hover:text-red-700"
-                                                >
-                                                    <Trash2 size={18} aria-hidden="true" />
-                                                </button>
+                                                />
 
                                             </div>
 
@@ -149,6 +147,6 @@ export function TablaPrestamos({
 
             </div>
 
-        </section>
+        </Card>
     );
 }

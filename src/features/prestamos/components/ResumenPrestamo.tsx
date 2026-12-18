@@ -1,3 +1,4 @@
+import { Card } from "../../../components/ui/Card";
 import type { ResultadoPrestamo } from "../tipos";
 import { formatearMoneda } from "../formato";
 
@@ -16,7 +17,7 @@ export function ResumenPrestamo({
     const interesCentavos = totalCentavos - capitalCentavos;
 
     return (
-        <section className="rounded-xl border border-border-default p-6">
+        <Card>
 
             <h2 className="mb-4 text-xl font-semibold">
                 Resumen del préstamo
@@ -59,6 +60,6 @@ export function ResumenPrestamo({
                 <span>{formatearMoneda(totalCentavos)}</span>
             </div>
 
-        </section>
+        </Card>
     );
 }

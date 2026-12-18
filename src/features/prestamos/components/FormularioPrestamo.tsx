@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Plus, Save } from "lucide-react";
 
+import { Card } from "../../../components/ui/Card";
+import { Input } from "../../../components/ui/Input";
 import { procesarEntradaPrestamo } from "../validaciones";
 import { calcularPrestamo } from "../calculos";
 import type { DatosPrestamo, Prestamo } from "../tipos";
@@ -12,9 +14,6 @@ interface FormularioPrestamoProps {
     onGuardar: (datos: DatosPrestamo) => void;
     onCancelar: () => void;
 }
-
-const estiloInput =
-    "w-full rounded-lg border border-border-default px-3 py-3 text-sm outline-none focus:border-brand-secondary";
 
 export function FormularioPrestamo({
     prestamoEnEdicion,
@@ -83,7 +82,7 @@ export function FormularioPrestamo({
 
     return (
         <>
-            <section className="rounded-xl border border-border-default p-6">
+            <Card>
 
                 <h2 className="mb-4 text-xl font-semibold">
                     {editando ? "Editar préstamo" : "Nuevo préstamo"}
@@ -96,71 +95,47 @@ export function FormularioPrestamo({
                     autoComplete="off"
                 >
 
-                    <div>
-                        <label htmlFor="prestatario" className="mb-2 block text-sm">
-                            Nombre del cliente
-                        </label>
-
-                        <input
-                            id="prestatario"
-                            type="text"
-                            placeholder="Ej. María López"
-                            className={estiloInput}
-                            value={prestatario}
-                            autoFocus={editando}
-                            onChange={(evento) => setPrestatario(evento.target.value)}
-                        />
-                    </div>
+                    <Input
+                        id="prestatario"
+                        etiqueta="Nombre del cliente"
+                        type="text"
+                        placeholder="Ej. María López"
+                        value={prestatario}
+                        autoFocus={editando}
+                        onChange={(evento) => setPrestatario(evento.target.value)}
+                    />
 
                     <div className="grid gap-4 sm:grid-cols-3">
 
-                        <div>
-                            <label htmlFor="monto" className="mb-2 block text-sm">
-                                Monto
-                            </label>
+                        <Input
+                            id="monto"
+                            etiqueta="Monto"
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="$ 0.00"
+                            value={monto}
+                            onChange={(evento) => setMonto(evento.target.value)}
+                        />
 
-                            <input
-                                id="monto"
-                                type="text"
-                                inputMode="decimal"
-                                placeholder="$ 0.00"
-                                className={estiloInput}
-                                value={monto}
-                                onChange={(evento) => setMonto(evento.target.value)}
-                            />
-                        </div>
+                        <Input
+                            id="tasaAnual"
+                            etiqueta="Interés anual"
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="0.00"
+                            value={tasaAnual}
+                            onChange={(evento) => setTasaAnual(evento.target.value)}
+                        />
 
-                        <div>
-                            <label htmlFor="tasaAnual" className="mb-2 block text-sm">
-                                Interés anual
-                            </label>
-
-                            <input
-                                id="tasaAnual"
-                                type="text"
-                                inputMode="decimal"
-                                placeholder="0.00"
-                                className={estiloInput}
-                                value={tasaAnual}
-                                onChange={(evento) => setTasaAnual(evento.target.value)}
-                            />
-                        </div>
-
-                        <div>
-                            <label htmlFor="meses" className="mb-2 block text-sm">
-                                Plazo
-                            </label>
-
-                            <input
-                                id="meses"
-                                type="text"
-                                inputMode="numeric"
-                                placeholder="12"
-                                className={estiloInput}
-                                value={meses}
-                                onChange={(evento) => setMeses(evento.target.value)}
-                            />
-                        </div>
+                        <Input
+                            id="meses"
+                            etiqueta="Plazo"
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="12"
+                            value={meses}
+                            onChange={(evento) => setMeses(evento.target.value)}
+                        />
 
                     </div>
 
@@ -198,7 +173,7 @@ export function FormularioPrestamo({
 
                 </form>
 
-            </section>
+            </Card>
 
             <ResumenPrestamo
                 capitalCentavos={

@@ -1,4 +1,5 @@
 import isotipoPrevo from "../../../assets/branding/isotipo-prevo.svg";
+import { Card } from "../../../components/ui/Card";
 import { formatearMoneda } from "../formato";
 
 interface TarjetasResumenProps {
@@ -43,7 +44,7 @@ export function TarjetasResumen({
             <div className="grid gap-4">
 
                 {/* Préstamos registrados */}
-                <article className="rounded-xl border border-border-default p-4">
+                <Card elemento="article" variante="compacta">
                     <h2 className="text-sm font-medium text-text-secondary">
                         Préstamos registrados
                     </h2>
@@ -51,10 +52,10 @@ export function TarjetasResumen({
                     <p className="mt-1 text-2xl font-semibold text-text-primary">
                         {cantidadPrestamos}
                     </p>
-                </article>
+                </Card>
 
                 {/* Total a cobrar */}
-                <article className="rounded-xl border border-border-default p-4">
+                <Card elemento="article" variante="compacta">
                     <h2 className="text-sm font-medium text-text-secondary">
                         Total a cobrar
                     </h2>
@@ -62,7 +63,7 @@ export function TarjetasResumen({
                     <p className="mt-1 text-2xl font-semibold text-text-primary">
                         {formatearMoneda(totalCentavos)}
                     </p>
-                </article>
+                </Card>
 
             </div>
         </section>
