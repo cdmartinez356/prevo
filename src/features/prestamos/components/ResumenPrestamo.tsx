@@ -1,14 +1,10 @@
 import type { ResultadoPrestamo } from "../tipos";
+import { formatearMoneda } from "../formato";
 
 interface ResumenPrestamoProps {
     capitalCentavos: number;
     resultado: ResultadoPrestamo | null;
 }
-
-const formatoMoneda = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD"
-});
 
 export function ResumenPrestamo({
     capitalCentavos,
@@ -31,7 +27,7 @@ export function ResumenPrestamo({
             </p>
 
             <p className="mt-1 text-4xl font-semibold text-brand-secondary">
-                {formatoMoneda.format(cuotaCentavos / 100)}
+                {formatearMoneda(cuotaCentavos)}
             </p>
 
             {!!resultado?.mesesConCentavoExtra && (
@@ -46,12 +42,12 @@ export function ResumenPrestamo({
 
                 <div className="flex justify-between">
                     <span className="text-text-secondary">Capital</span>
-                    <span>{formatoMoneda.format(capitalCentavos / 100)}</span>
+                    <span>{formatearMoneda(capitalCentavos)}</span>
                 </div>
 
                 <div className="flex justify-between">
                     <span className="text-text-secondary">Interés generado</span>
-                    <span>{formatoMoneda.format(interesCentavos / 100)}</span>
+                    <span>{formatearMoneda(interesCentavos)}</span>
                 </div>
 
             </div>
@@ -60,7 +56,7 @@ export function ResumenPrestamo({
 
             <div className="flex justify-between font-semibold">
                 <span>Total a cobrar</span>
-                <span>{formatoMoneda.format(totalCentavos / 100)}</span>
+                <span>{formatearMoneda(totalCentavos)}</span>
             </div>
 
         </section>

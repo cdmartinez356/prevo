@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { formatearMoneda } from "../formato";
 
 import type { Prestamo } from "../tipos";
 import { calcularPrestamo } from "../calculos";
@@ -9,11 +10,6 @@ interface TablaPrestamosProps {
     onEditar: (id: string) => void;
     onEliminar: (id: string) => void;
 }
-
-const formatoMoneda = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD"
-});
 
 export function TablaPrestamos({
     prestamos,
@@ -97,7 +93,7 @@ export function TablaPrestamos({
                                         </td>
 
                                         <td className="p-4">
-                                            {formatoMoneda.format(prestamo.montoCentavos / 100)}
+                                            {formatearMoneda(prestamo.montoCentavos)}
                                         </td>
 
                                         <td className="p-4">
@@ -109,11 +105,11 @@ export function TablaPrestamos({
                                         </td>
 
                                         <td className="p-4">
-                                            {formatoMoneda.format(resultado.cuotaCentavos / 100)}
+                                            {formatearMoneda(resultado.cuotaCentavos)}
                                         </td>
 
                                         <td className="p-4">
-                                            {formatoMoneda.format(resultado.totalCentavos / 100)}
+                                            {formatearMoneda(resultado.totalCentavos)}
                                         </td>
 
                                         <td className="p-4">

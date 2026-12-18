@@ -1,15 +1,11 @@
 import isotipoPrevo from "../../../assets/branding/isotipo-prevo.svg";
+import { formatearMoneda } from "../formato";
 
 interface TarjetasResumenProps {
     capitalCentavos: number;
     cantidadPrestamos: number;
     totalCentavos: number;
 }
-
-const formatoMoneda = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD"
-});
 
 export function TarjetasResumen({
     capitalCentavos,
@@ -38,7 +34,7 @@ export function TarjetasResumen({
                         </h2>
 
                         <p className="mt-2 text-4xl font-bold text-text-primary">
-                            {formatoMoneda.format(capitalCentavos / 100)}
+                            {formatearMoneda(capitalCentavos)}
                         </p>
                     </div>
 
@@ -64,7 +60,7 @@ export function TarjetasResumen({
                     </h2>
 
                     <p className="mt-1 text-2xl font-semibold text-text-primary">
-                        {formatoMoneda.format(totalCentavos / 100)}
+                        {formatearMoneda(totalCentavos)}
                     </p>
                 </article>
 
