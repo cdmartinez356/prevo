@@ -1,7 +1,7 @@
 export function App() {
     return (
         <main className="min-h-screen bg-surface-default p-10">
-            <h1 className="text-4xl font-bold text-text-primary">
+            <h1 className="font-brand text-4xl font-bold text-text-primary">
                 Prevo
             </h1>
 
