@@ -8,7 +8,10 @@
   },
   "scripts": {
     "test": "node --test",
-    "dev": "vite"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
