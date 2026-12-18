@@ -1,24 +1,42 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 export interface InputProps extends ComponentPropsWithoutRef<"input"> {
     id: string;
     etiqueta: string;
+    prefijo?: ReactNode;
+    sufijo?: ReactNode;
 }
 
-const estiloInput =
-    "w-full rounded-lg border border-border-default px-3 py-3 text-sm outline-none focus:border-brand-secondary";
-
-export function Input({ id, etiqueta, className = "", ...atributos }: InputProps) {
+export function Input({
+    id,
+    etiqueta,
+    prefijo,
+    sufijo,
+    className = "",
+    ...atributos
+}: InputProps) {
     return (
         <div>
-            <label htmlFor={id} className="mb-2 block text-sm">
+            <label htmlFor={id} className="mb-1.5 block text-sm">
                 {etiqueta}
             </label>
-            <input
-                {...atributos}
-                id={id}
-                className={`${estiloInput} ${className}`.trimEnd()}
-            />
+            <div className="flex h-11 w-full items-center gap-1 rounded-lg border border-slate px-3 text-sm focus-within:border-brand-secondary">
+                {prefijo && (
+                    <span aria-hidden="true" className="shrink-0 select-none text-text-secondary">
+                        {prefijo}
+                    </span>
+                )}
+                <input
+                    {...atributos}
+                    id={id}
+                    className={`h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-text-secondary ${className}`.trimEnd()}
+                />
+                {sufijo && (
+                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-text-secondary">
+                        {sufijo}
+                    </span>
+                )}
+            </div>
         </div>
     );
 }

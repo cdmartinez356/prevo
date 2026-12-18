@@ -84,7 +84,7 @@ export function FormularioPrestamo({
         <>
             <Card>
 
-                <h2 className="mb-4 text-xl font-semibold">
+                <h2 className="mb-3 text-xl font-semibold">
                     {editando ? "Editar préstamo" : "Nuevo préstamo"}
                 </h2>
 
@@ -112,7 +112,9 @@ export function FormularioPrestamo({
                             etiqueta="Monto"
                             type="text"
                             inputMode="decimal"
-                            placeholder="$ 0.00"
+                            placeholder="0.00"
+                            prefijo="$"
+                            sufijo="USD"
                             value={monto}
                             onChange={(evento) => setMonto(evento.target.value)}
                         />
@@ -123,6 +125,7 @@ export function FormularioPrestamo({
                             type="text"
                             inputMode="decimal"
                             placeholder="0.00"
+                            sufijo="%"
                             value={tasaAnual}
                             onChange={(evento) => setTasaAnual(evento.target.value)}
                         />
@@ -133,6 +136,11 @@ export function FormularioPrestamo({
                             type="text"
                             inputMode="numeric"
                             placeholder="12"
+                            sufijo={
+                                <span className="inline-block border-l border-border-default py-0.5 pl-2">
+                                    Meses
+                                </span>
+                            }
                             value={meses}
                             onChange={(evento) => setMeses(evento.target.value)}
                         />
