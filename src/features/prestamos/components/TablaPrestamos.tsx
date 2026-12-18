@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Card } from "../../../components/ui/Card";
 import { IconButton } from "../../../components/ui/IconButton";
@@ -19,36 +19,61 @@ export function TablaPrestamos({
     onEliminar
 }: TablaPrestamosProps) {
 
+    const [prestamoSeleccionado, setPrestamoSeleccionado] = useState<Prestamo | null>(null);
     const [error, setError] = useState("");
+    const dialogo = useRef<HTMLDialogElement>(null);
+    const botonCancelar = useRef<HTMLButtonElement>(null);
+    const botonOrigen = useRef<HTMLButtonElement | null>(null);
+    const encabezadoTabla = useRef<HTMLHeadingElement>(null);
+    const idTitulo = useId();
+    const idDescripcion = useId();
 
-    function confirmarEliminacion(prestamo: Prestamo) {
+    useLayoutEffect(() => {
+        if (prestamoSeleccionado) {
+            dialogo.current?.showModal();
+            botonCancelar.current?.focus();
+            return;
+        }
 
-        const confirmar = window.confirm(
-            `¿Deseas eliminar el préstamo de ${prestamo.prestatario}?`
-        );
+        const origen = botonOrigen.current;
+        if (origen) {
+            const destino = origen.isConnected ? origen : encabezadoTabla.current;
+            destino?.focus();
+            botonOrigen.current = null;
+        }
+    }, [prestamoSeleccionado]);
 
-        if (!confirmar) return;
+    function solicitarEliminacion(prestamo: Prestamo, origen: HTMLButtonElement) {
+        botonOrigen.current = origen;
+        setPrestamoSeleccionado(prestamo);
+    }
+
+    function cerrarConfirmacion() {
+        dialogo.current?.close();
+    }
+
+    function limpiarConfirmacion() {
+        setPrestamoSeleccionado(null);
+        setError("");
+    }
+
+    function confirmarEliminacion() {
+        if (!prestamoSeleccionado) return;
 
         try {
-            onEliminar(prestamo.id);
-            setError("");
+            onEliminar(prestamoSeleccionado.id);
+            cerrarConfirmacion();
         } catch {
-            setError("No se pudo eliminar el préstamo.");
+            setError("No se pudo eliminar el préstamo. Inténtalo nuevamente.");
         }
     }
 
     return (
         <Card>
 
-            <h2 className="mb-4 text-xl font-semibold">
+            <h2 ref={encabezadoTabla} tabIndex={-1} className="mb-4 text-xl font-semibold">
                 Préstamos registrados
             </h2>
-
-            {error && (
-                <p role="alert" className="mb-4 text-sm text-red-700">
-                    {error}
-                </p>
-            )}
 
             <div className="overflow-x-auto">
 
@@ -129,7 +154,7 @@ export function TablaPrestamos({
                                                     icono={Trash2}
                                                     variante="destructiva"
                                                     aria-label={`Eliminar préstamo de ${prestamo.prestatario}`}
-                                                    onClick={() => confirmarEliminacion(prestamo)}
+                                                    onClick={(evento) => solicitarEliminacion(prestamo, evento.currentTarget)}
                                                 />
 
                                             </div>
@@ -146,6 +171,53 @@ export function TablaPrestamos({
                 </table>
 
             </div>
+
+            <dialog
+                ref={dialogo}
+                aria-labelledby={idTitulo}
+                aria-describedby={idDescripcion}
+                onClose={limpiarConfirmacion}
+                className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-xl border border-border-default bg-surface-default p-6 font-sans text-text-primary backdrop:bg-surface-inverse/45"
+            >
+                <h2 id={idTitulo} className="text-xl font-semibold">
+                    Eliminar préstamo
+                </h2>
+                <p id={idDescripcion} className="mt-2 text-sm text-text-secondary">
+                    {prestamoSeleccionado && (
+                        <>
+                            ¿Deseas eliminar el préstamo de{" "}
+                            <strong className="font-semibold text-text-primary">
+                                {prestamoSeleccionado.prestatario}
+                            </strong>
+                            {" "}por {formatearMoneda(prestamoSeleccionado.montoCentavos)},{" "}
+                            a {prestamoSeleccionado.meses} {prestamoSeleccionado.meses === 1 ? "mes" : "meses"}?
+                            {" "}Esta acción es permanente.
+                        </>
+                    )}
+                </p>
+                {error && (
+                    <p role="alert" className="mt-4 text-sm text-feedback-error">
+                        {error}
+                    </p>
+                )}
+                <div className="mt-6 flex flex-wrap justify-end gap-3">
+                    <button
+                        ref={botonCancelar}
+                        type="button"
+                        onClick={cerrarConfirmacion}
+                        className="cursor-pointer rounded-lg border border-border-default px-4 py-3 text-sm font-medium hover:bg-brand-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary"
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="button"
+                        onClick={confirmarEliminacion}
+                        className="cursor-pointer rounded-lg bg-feedback-error px-4 py-3 text-sm font-medium text-text-inverse hover:bg-feedback-error/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-feedback-error"
+                    >
+                        Eliminar
+                    </button>
+                </div>
+            </dialog>
 
         </Card>
     );
