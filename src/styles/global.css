@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@theme {
+    --color-mint: #C3F4B8;
+    --color-moss: #496542;
+}
