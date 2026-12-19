@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root:has(dialog[data-menu][open]) {
+    overflow: hidden;
+}
+
+/* Primitive Tokens */
+@theme {
+    --color-mint: #C3F4B8;
+    --color-slate: #5F6D78;
+    --color-white: #FFFFFF;
+    --color-gray: #CFCFCF;
+    --color-green: #48E96F;
+    --color-moss: #496542;
+    --color-ink: #0B0E09;
+    --color-yellow: #FFEB00;
+    /* Typography */
+    --font-sans: "DM Sans Variable", sans-serif;
+    --font-brand: "Quicksand Variable", sans-serif;
+}
+
+/* Semantic Tokens */
+@theme inline {
+    /* Brand */
+    --color-brand-primary: var(--color-mint);
+    --color-brand-secondary: var(--color-moss);
+    --color-brand-accent: var(--color-green);
+
+    /* Surface */
+    --color-surface-default: var(--color-white);
+    --color-surface-inverse: var(--color-ink);
+    --color-surface-highlight: var(--color-mint);
+
+    /* Text */
+    --color-text-primary: var(--color-ink);
+    --color-text-secondary: var(--color-slate);
+    --color-text-inverse: var(--color-white);
+
+    /* Border */
+    --color-border-default: var(--color-gray);
+
+    /* Feedback */
+    --color-feedback-success: var(--color-green);
+    --color-feedback-warning: var(--color-yellow);
+    --color-feedback-error: var(--color-red-700);
+}
