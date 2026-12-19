@@ -7,6 +7,20 @@ para ofrecer una experiencia clara, sencilla y accesible.
 
 Consulta el [changelog](CHANGELOG.md) para ver los cambios desde el prototipo v0.2.0.
 
+## Diseño de Prevo
+
+[Ver Prevo en Figma Community](https://www.figma.com/community/file/1716226172497019680) · Licencia del diseño: CC BY 4.0.
+
+Capturas de las pantallas de referencia en Figma, en estado vacío.
+
+### Desktop
+
+![Dashboard Desktop de Prevo con sidebar, indicadores, formulario, resumen y tabla vacía](docs/capturas/prevo-desktop.png)
+
+### Mobile
+
+![Dashboard Mobile de Prevo con menú, indicadores, formulario, resumen y estado vacío](docs/capturas/prevo-mobile.png)
+
 ## Origen del proyecto
 
 Prevo es la evolución de un prototipo funcional desarrollado
