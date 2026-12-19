@@ -117,13 +117,13 @@ export function TablaPrestamos({
     );
 
     return (
-        <Card className="@max-[56rem]:rounded-none @max-[56rem]:border-0 @max-[56rem]:p-0">
+        <Card className="@max-4xl:rounded-none @max-4xl:border-0 @max-4xl:p-0">
 
-            <h2 ref={encabezadoTabla} tabIndex={-1} className="mb-4 text-xl font-semibold @max-[56rem]:text-lg">
+            <h2 ref={encabezadoTabla} tabIndex={-1} className="mb-4 text-xl font-semibold @max-4xl:text-lg">
                 Préstamos registrados
             </h2>
 
-            <div className="hidden overflow-x-auto @min-[56rem]:block">
+            <div className="hidden overflow-x-auto @4xl:block">
 
                 <table className="w-full min-w-[720px] table-fixed text-left text-sm">
 
@@ -161,7 +161,7 @@ export function TablaPrestamos({
                                         className={`border-b border-border-default ${separadores} max-xl:[&>td:not(:last-child)]:px-3 xl:[&>td]:py-2.5`}
                                     >
 
-                                        <td className="p-4 [overflow-wrap:anywhere]">
+                                        <td className="p-4 wrap-anywhere">
                                             {prestamo.prestatario}
                                         </td>
 
@@ -204,7 +204,7 @@ export function TablaPrestamos({
 
             </div>
 
-            <div className="@min-[56rem]:hidden">
+            <div className="@4xl:hidden">
                 {registros.length === 0 ? (
                     <Card variante="compacta" className="text-center">
                         {estadoVacio}
@@ -215,7 +215,7 @@ export function TablaPrestamos({
                             <li key={prestamo.id}>
                                 <Card elemento="article" variante="compacta">
                                     <div className="flex items-center justify-between gap-2">
-                                        <h3 className="min-w-0 font-semibold [overflow-wrap:anywhere]">
+                                        <h3 className="min-w-0 font-semibold wrap-anywhere">
                                             {prestamo.prestatario}
                                         </h3>
                                         <div className="flex shrink-0 gap-1">
@@ -225,11 +225,11 @@ export function TablaPrestamos({
                                     <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
                                         <div className="min-w-0">
                                             <dt className="text-sm text-text-secondary">Monto</dt>
-                                            <dd className="mt-1 text-lg font-semibold [overflow-wrap:anywhere]">{monto}</dd>
+                                            <dd className="mt-1 text-lg font-semibold wrap-anywhere">{monto}</dd>
                                         </div>
                                         <div className="min-w-0">
                                             <dt className="text-sm text-text-secondary">Total a cobrar</dt>
-                                            <dd className="mt-1 text-lg font-semibold text-brand-secondary [overflow-wrap:anywhere]">{total}</dd>
+                                            <dd className="mt-1 text-lg font-semibold text-brand-secondary wrap-anywhere">{total}</dd>
                                         </div>
                                         <div>
                                             <dt className="text-sm text-text-secondary">Interés anual</dt>
@@ -256,7 +256,7 @@ export function TablaPrestamos({
                 aria-labelledby={idTitulo}
                 aria-describedby={`${idDescripcion} ${idDatos} ${idAdvertencia}`}
                 onClose={limpiarConfirmacion}
-                className="@container fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-[440px] overflow-y-auto rounded-xl border border-border-default bg-surface-default font-sans text-text-primary backdrop:bg-surface-inverse/40"
+                className="@container fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-[440px] overflow-y-auto rounded-xl border border-border-default bg-surface-default font-sans text-text-primary backdrop:bg-surface-inverse/40"
             >
                 <div className="p-6">
                     <div className="flex items-center justify-between gap-3">
@@ -277,7 +277,7 @@ export function TablaPrestamos({
                         <dl id={idDatos} className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-brand-secondary/5 px-4 py-3 sm:grid-cols-2">
                             <div className="min-w-0">
                                 <dt className="text-xs text-text-secondary">Cliente</dt>
-                                <dd className="mt-1 font-medium [overflow-wrap:anywhere]">
+                                <dd className="mt-1 font-medium wrap-anywhere">
                                     {prestamoSeleccionado.prestatario}
                                 </dd>
                             </div>

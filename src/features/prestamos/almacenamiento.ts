@@ -156,6 +156,20 @@ export function cargarPrestamos(): Prestamo[] {
     return prestamos;
 }
 
+export function escucharCambiosPrestamos(actualizar: () => void): () => void {
+    function manejarCambio(evento: StorageEvent) {
+        if (
+            (evento.key === CLAVE_ALMACENAMIENTO || evento.key === null) &&
+            evento.storageArea === localStorage
+        ) {
+            actualizar();
+        }
+    }
+
+    window.addEventListener("storage", manejarCambio);
+    return () => window.removeEventListener("storage", manejarCambio);
+}
+
 function validarDatosPrestamo(datos: DatosPrestamo): void {
     const error = obtenerErrorPrestamo(datos);
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, Ref } from "react";
 import { Check, Plus } from "lucide-react";
 
 import { Card } from "../../../components/ui/Card";
@@ -11,12 +11,16 @@ import { ResumenPrestamo } from "./ResumenPrestamo";
 
 interface FormularioPrestamoProps {
     prestamoEnEdicion: Prestamo | null;
+    prestamoEliminado: boolean;
+    campoNombre: Ref<HTMLInputElement>;
     onGuardar: (datos: DatosPrestamo) => void;
     onCancelar: () => void;
 }
 
 export function FormularioPrestamo({
     prestamoEnEdicion,
+    prestamoEliminado,
+    campoNombre,
     onGuardar,
     onCancelar
 }: FormularioPrestamoProps) {
@@ -67,6 +71,7 @@ export function FormularioPrestamo({
     function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
 
         evento.preventDefault();
+        if (prestamoEliminado) return;
         setErrorGuardado("");
 
         if (!validacion.valido) {
@@ -105,6 +110,7 @@ export function FormularioPrestamo({
                 >
 
                     <Input
+                        ref={campoNombre}
                         id="prestatario"
                         etiqueta="Nombre del cliente"
                         type="text"
@@ -176,6 +182,7 @@ export function FormularioPrestamo({
 
                         <button
                             type="submit"
+                            aria-disabled={prestamoEliminado || undefined}
                             className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-primary py-3 text-sm font-medium enabled:hover:bg-brand-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-default disabled:opacity-50"
                         >
                             {editando
@@ -188,9 +195,11 @@ export function FormularioPrestamo({
 
                     </div>
 
-                    {errorGuardado && (
+                    {(prestamoEliminado || errorGuardado) && (
                         <p role="alert" className="text-sm text-feedback-error">
-                            {errorGuardado}
+                            {prestamoEliminado
+                                ? "El préstamo se eliminó en otra pestaña. Puedes copiar el borrador o cancelar la edición."
+                                : errorGuardado}
                         </p>
                     )}
 

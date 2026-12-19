@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cargarPrestamos, crearPrestamo, actualizarPrestamo, eliminarPrestamo } from "../src/features/prestamos/almacenamiento.ts";
+import {
+    cargarPrestamos, crearPrestamo, actualizarPrestamo, eliminarPrestamo, escucharCambiosPrestamos
+} from "../src/features/prestamos/almacenamiento.ts";
 import { calcularPrestamo } from "../src/features/prestamos/calculos.ts";
 
 
@@ -173,6 +175,62 @@ const datosValidos = {
     tasaAnualCentesimas: 1000,
     meses: 12
 };
+
+test("Recarga cambios externos de préstamos sin escribir ni duplicar el listener", (t) => {
+    const storage = simularAlmacenamiento(t);
+    const ventana = new EventTarget();
+    const original = Object.getOwnPropertyDescriptor(globalThis, "window");
+    Object.defineProperty(globalThis, "window", { configurable: true, value: ventana });
+    t.after(() => {
+        if (original) {
+            Object.defineProperty(globalThis, "window", original);
+        } else {
+            delete globalThis.window;
+        }
+    });
+
+    function emitirCambio(key, storageArea = localStorage) {
+        ventana.dispatchEvent(Object.assign(new Event("storage"), { key, storageArea }));
+    }
+
+    const lecturas = [];
+    const actualizar = () => lecturas.push(cargarPrestamos());
+    escucharCambiosPrestamos(actualizar)();
+    const dejarDeEscuchar = escucharCambiosPrestamos(actualizar);
+
+    const creados = crearPrestamo(datosValidos);
+    emitirCambio("otra-clave");
+    emitirCambio(CLAVE, {});
+    assert.deepEqual(lecturas, []);
+    emitirCambio(CLAVE);
+    assert.deepEqual(lecturas, [creados]);
+    assert.equal(storage.obtenerEscrituras(), 1);
+
+    const actualizados = actualizarPrestamo(creados[0].id, { ...datosValidos, meses: 6 });
+    emitirCambio(CLAVE);
+    const eliminados = eliminarPrestamo(creados[0].id);
+    emitirCambio(CLAVE);
+    emitirCambio(null);
+    assert.deepEqual(lecturas, [creados, actualizados, eliminados, []]);
+    assert.equal(storage.obtenerEscrituras(), 3);
+
+    dejarDeEscuchar();
+    emitirCambio(CLAVE);
+    assert.equal(lecturas.length, 4);
+});
+
+test("Una edición desactualizada no puede recuperar un préstamo borrado desde otra pestaña", (t) => {
+    const storage = simularAlmacenamiento(t, JSON.stringify([
+        { ...registro, id: "editado" },
+        { ...registro, id: "restante" }
+    ]));
+    const [borrador] = cargarPrestamos();
+    const restantes = eliminarPrestamo(borrador.id);
+
+    assert.throws(() => actualizarPrestamo(borrador.id, { ...borrador, meses: 6 }), /no existe/);
+    assert.deepEqual(cargarPrestamos(), restantes);
+    assert.equal(storage.obtenerEscrituras(), 1);
+});
 
 test("Protege los datos ilegibles durante la carga y las operaciones CRUD", async (t) => {
     for (const contenido of ["{", "null", "{}", "[null]", '[{"borrower":"Prueba"}]']) {

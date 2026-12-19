@@ -1,7 +1,7 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 
-export interface InputProps extends ComponentPropsWithoutRef<"input"> {
+export interface InputProps extends ComponentPropsWithRef<"input"> {
     id: string;
     etiqueta: string;
     prefijo?: ReactNode;

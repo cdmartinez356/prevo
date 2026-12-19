@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { Layout } from "./components/layout/Layout";
 import { Toast } from "./components/ui/Toast";
@@ -16,6 +16,7 @@ export function App() {
         prestamos,
         errorCarga,
         prestamoEnEdicion,
+        prestamoEliminado,
         guardarPrestamo,
         borrarPrestamo,
         editarPrestamo,
@@ -26,6 +27,12 @@ export function App() {
 
     const [aviso, setAviso] = useState<AvisoToast | null>(null);
     const siguienteAviso = useRef(0);
+    const campoNombre = useRef<HTMLInputElement>(null);
+    const [solicitudFoco, setSolicitudFoco] = useState(0);
+
+    useLayoutEffect(() => {
+        if (solicitudFoco > 0) campoNombre.current?.focus();
+    }, [solicitudFoco]);
 
     function mostrarAviso(mensaje: string) {
         setAviso({ id: ++siguienteAviso.current, mensaje });
@@ -37,9 +44,15 @@ export function App() {
 
     function guardarYNotificar(datos: DatosPrestamo) {
         guardarPrestamo(datos);
+        setSolicitudFoco(solicitud => solicitud + 1);
         mostrarAviso(prestamoEnEdicion
             ? "Préstamo actualizado correctamente."
             : "Préstamo registrado correctamente.");
+    }
+
+    function cancelarYEnfocar() {
+        cancelarEdicion();
+        setSolicitudFoco(solicitud => solicitud + 1);
     }
 
     function eliminarYNotificar(id: string) {
@@ -68,6 +81,8 @@ export function App() {
 
             ) : (
                 <>
+                    {errorCarga && <p className="mt-6" role="status">{errorCarga}</p>}
+
                     <div className="mt-6">
                         <TarjetasResumen
                             capitalCentavos={capitalCentavos}
@@ -77,12 +92,14 @@ export function App() {
                     </div>
 
                     <div className="mt-6 @container">
-                        <div className="grid gap-6 max-xl:@min-[56rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-4 xl:grid-cols-2">
+                        <div className="grid gap-6 max-xl:@4xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-4 xl:grid-cols-2">
                             <FormularioPrestamo
                                 key={prestamoEnEdicion ? `edicion:${prestamoEnEdicion.id}` : "nuevo"}
                                 prestamoEnEdicion={prestamoEnEdicion}
+                                prestamoEliminado={prestamoEliminado}
+                                campoNombre={campoNombre}
                                 onGuardar={guardarYNotificar}
-                                onCancelar={cancelarEdicion}
+                                onCancelar={cancelarYEnfocar}
                             />
                         </div>
                     </div>
