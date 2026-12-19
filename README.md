@@ -3,7 +3,23 @@
 Aplicación web para la gestión de préstamos, diseñada
 para ofrecer una experiencia clara, sencilla y accesible.
 
-> Proyecto en desarrollo — v0.3.0-dev.0
+> Versión v0.3.0
+
+Consulta el [changelog](CHANGELOG.md) para ver los cambios desde el prototipo v0.2.0.
+
+## Diseño de Prevo
+
+[Ver Prevo en Figma Community](https://www.figma.com/community/file/1716226172497019680) · Licencia del diseño: CC BY 4.0.
+
+Capturas de las pantallas de referencia en Figma, en estado vacío.
+
+### Desktop
+
+![Dashboard Desktop de Prevo con sidebar, indicadores, formulario, resumen y tabla vacía](docs/capturas/prevo-desktop.png)
+
+### Mobile
+
+![Dashboard Mobile de Prevo con menú, indicadores, formulario, resumen y estado vacío](docs/capturas/prevo-mobile.png)
 
 ## Origen del proyecto
 
@@ -14,40 +30,55 @@ con HTML, CSS y JavaScript Vanilla.
 
 ## Stack tecnológico
 
-- React
-- TypeScript
-- Vite
-- Node.js
+- React, TypeScript estricto y Vite
+- Tailwind CSS v4, Lucide React y Fontsource
+- LocalStorage para persistencia
+- Node Test Runner para pruebas automatizadas
 - Git y GitHub
 
-## Estado del desarrollo
+## Funcionalidades disponibles
 
-- [x] Configuración del entorno.
-- [x] Arquitectura modular inicial.
-- [x] Migración de cálculos financieros.
-- [x] Migración de validaciones.
-- [ ] Migración de almacenamiento y CRUD.
-- [ ] Migración de pruebas a Vitest.
-- [ ] Implementación del Design System.
-- [ ] Implementación de interfaces React.
-- [ ] Despliegue.
+- Registro, edición y eliminación de préstamos, con validación por campo, resumen dinámico, confirmación de eliminación y notificaciones de éxito.
+- Dashboard responsive con navegación lateral en escritorio y header con drawer en Mobile y Tablet. Los registros se muestran en tabla o tarjetas según el ancho disponible.
+- El cálculo aplica interés simple anual y reparte los centavos sobrantes entre cuotas. Los importes se guardan como centavos enteros y las tasas como centésimas de porcentaje.
+- LocalStorage conserva los datos al recargar y sincroniza los cambios entre pestañas del mismo origen. Se mantienen la clave y el formato del prototipo, así como los identificadores válidos de registros antiguos. Si un préstamo desaparece durante una edición, el borrador queda disponible para copiarlo o cancelar.
+
+## Limitaciones conocidas
+
+- Los datos se guardan en el navegador para el mismo origen. Si se borran los datos del sitio, se pierden los registros locales. La sincronización funciona entre pestañas del mismo origen y perfil de navegador.
+- Si dos pestañas editan el mismo préstamo y ambas guardan, prevalece el último guardado para el registro completo. Mientras editas, los cambios de otra pestaña actualizan la lista y los indicadores sin reemplazar el borrador local.
+- La cuota mensual que muestra el dashboard es estimada. El cálculo conserva el reparto exacto de los centavos sobrantes entre las cuotas.
+
+## Arquitectura
+
+- `src/features/prestamos/` contiene cálculos, validaciones, formato monetario, persistencia y componentes de la funcionalidad. El hook `usePrestamos` coordina el CRUD y la sincronización.
+- `src/components/layout/` contiene el layout, la navegación lateral y el drawer. `src/components/ui/` reúne `Input`, `Card`, `IconButton` y `Toast`.
+- `src/styles/global.css` define los tokens del diseño Soft Finance. `src/App.tsx` compone el dashboard.
+
+## Trabajo futuro
+
+- Implementar Clientes, Pagos, Estadísticas, Calendario y Configuración. Sus entradas de menú están reservadas para esas funciones.
+- Completar la revisión integral de accesibilidad e incorporar pruebas automatizadas de interfaz con Vitest y React Testing Library.
 
 ## Instalación
+
+Usa Node.js 24 y npm para ejecutar la aplicación y las pruebas.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-## Pruebas
+## Verificaciones
 
 ```bash
 npm test
-npx tsc --noEmit
+npm test -- --experimental-test-coverage
+npm run check
+npm run build
 ```
 
-La aplicación conserva temporalmente el prototipo original
-mientras se desarrolla la nueva arquitectura.
+Las pruebas cubren los cálculos, las validaciones, el formato monetario, la compatibilidad del almacenamiento y la suscripción a cambios externos.
 
 ## Autor
 

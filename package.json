@@ -1,14 +1,16 @@
 {
   "name": "prevo",
-  "version": "0.3.0-dev.0",
+  "version": "0.3.0",
   "description": "Gestor de prestamos desarrollado con React y TypeScript",
-  "main": "index.js",
   "directories": {
     "test": "tests"
   },
   "scripts": {
     "test": "node --test",
-    "dev": "vite"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
@@ -23,13 +25,18 @@
   },
   "homepage": "https://github.com/cdmartinez356/prevo#readme",
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/quicksand": "^5.3.1",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }
