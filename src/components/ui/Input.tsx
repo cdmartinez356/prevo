@@ -1,10 +1,12 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { CircleAlert } from "lucide-react";
 
 export interface InputProps extends ComponentPropsWithoutRef<"input"> {
     id: string;
     etiqueta: string;
     prefijo?: ReactNode;
     sufijo?: ReactNode;
+    mensajeError?: string | undefined;
 }
 
 export function Input({
@@ -12,10 +14,15 @@ export function Input({
     etiqueta,
     prefijo,
     sufijo,
+    mensajeError,
     className = "",
     ...atributos
 }: InputProps) {
-    const invalido = atributos["aria-invalid"];
+    const invalido = mensajeError ? true : atributos["aria-invalid"];
+    const idError = `${id}-error`;
+    const descripcion = mensajeError
+        ? [atributos["aria-describedby"], idError].filter(Boolean).join(" ")
+        : atributos["aria-describedby"];
     const borde = invalido && invalido !== "false"
         ? "border-feedback-error focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-feedback-error"
         : "border-slate focus-within:border-brand-secondary";
@@ -34,6 +41,8 @@ export function Input({
                 <input
                     {...atributos}
                     id={id}
+                    aria-invalid={invalido}
+                    aria-describedby={descripcion}
                     className={`h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-text-secondary ${className}`.trimEnd()}
                 />
                 {sufijo && (
@@ -42,6 +51,12 @@ export function Input({
                     </span>
                 )}
             </div>
+            {mensajeError && (
+                <p id={idError} role="alert" className="mt-1.5 flex items-baseline gap-1 text-xs text-feedback-error">
+                    <CircleAlert size={14} aria-hidden="true" className="shrink-0 self-center" />
+                    <span>{mensajeError}</span>
+                </p>
+            )}
         </div>
     );
 }

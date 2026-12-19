@@ -1,6 +1,6 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
-import { Plus, Save } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 
 import { Card } from "../../../components/ui/Card";
 import { Input } from "../../../components/ui/Input";
@@ -45,7 +45,6 @@ export function FormularioPrestamo({
 
     const [campoConError, setCampoConError] = useState<CampoPrestamo | null>(null);
     const [errorGuardado, setErrorGuardado] = useState("");
-    const idError = useId();
 
     const validacion = procesarEntradaPrestamo(
         prestatario,
@@ -61,12 +60,8 @@ export function FormularioPrestamo({
     const errorCampo = validacion.valido
         ? undefined
         : validacion.errores.find(({ campo }) => campo === campoConError);
-    const error = errorCampo?.error ?? errorGuardado;
-
-    function atributosDeError(campo: CampoPrestamo) {
-        return errorCampo?.campo === campo
-            ? { "aria-invalid": true, "aria-describedby": idError }
-            : {};
+    function obtenerMensajeError(campo: CampoPrestamo) {
+        return errorCampo?.campo === campo ? errorCampo.error : undefined;
     }
 
     function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
@@ -117,7 +112,7 @@ export function FormularioPrestamo({
                         value={prestatario}
                         autoFocus={editando}
                         onChange={(evento) => setPrestatario(evento.target.value)}
-                        {...atributosDeError("prestatario")}
+                        mensajeError={obtenerMensajeError("prestatario")}
                     />
 
                     <div className="grid gap-4 sm:grid-cols-3">
@@ -132,7 +127,7 @@ export function FormularioPrestamo({
                             sufijo="USD"
                             value={monto}
                             onChange={(evento) => setMonto(evento.target.value)}
-                            {...atributosDeError("monto")}
+                            mensajeError={obtenerMensajeError("monto")}
                         />
 
                         <Input
@@ -144,7 +139,7 @@ export function FormularioPrestamo({
                             sufijo="%"
                             value={tasaAnual}
                             onChange={(evento) => setTasaAnual(evento.target.value)}
-                            {...atributosDeError("tasaAnual")}
+                            mensajeError={obtenerMensajeError("tasaAnual")}
                         />
 
                         <Input
@@ -160,24 +155,12 @@ export function FormularioPrestamo({
                             }
                             value={meses}
                             onChange={(evento) => setMeses(evento.target.value)}
-                            {...atributosDeError("meses")}
+                            mensajeError={obtenerMensajeError("meses")}
                         />
 
                     </div>
 
                     <div className="flex gap-3">
-
-                        <button
-                            type="submit"
-                            className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-primary py-3 text-sm font-medium enabled:hover:bg-brand-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-default disabled:opacity-50"
-                        >
-                            {editando
-                                ? <Save size={20} aria-hidden="true" />
-                                : <Plus size={20} aria-hidden="true" />
-                            }
-
-                            {editando ? "Guardar cambios" : "Nuevo préstamo"}
-                        </button>
 
                         {editando && (
                             <button
@@ -189,11 +172,23 @@ export function FormularioPrestamo({
                             </button>
                         )}
 
+                        <button
+                            type="submit"
+                            className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-primary py-3 text-sm font-medium enabled:hover:bg-brand-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-default disabled:opacity-50"
+                        >
+                            {editando
+                                ? <Check size={20} aria-hidden="true" />
+                                : <Plus size={20} aria-hidden="true" />
+                            }
+
+                            {editando ? "Guardar cambios" : "Nuevo préstamo"}
+                        </button>
+
                     </div>
 
-                    {error && (
-                        <p id={idError} role="alert" className="text-sm text-feedback-error">
-                            {error}
+                    {errorGuardado && (
+                        <p role="alert" className="text-sm text-feedback-error">
+                            {errorGuardado}
                         </p>
                     )}
 
