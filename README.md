@@ -3,7 +3,9 @@
 Aplicación web para la gestión de préstamos, diseñada
 para ofrecer una experiencia clara, sencilla y accesible.
 
-> Proyecto en desarrollo — v0.3.0-dev.0
+> Versión v0.3.0
+
+Consulta el [changelog](CHANGELOG.md) para ver los cambios desde el prototipo v0.2.0.
 
 ## Origen del proyecto
 
@@ -27,9 +29,11 @@ con HTML, CSS y JavaScript Vanilla.
 - El cálculo aplica interés simple anual y reparte los centavos sobrantes entre cuotas. Los importes se guardan como centavos enteros y las tasas como centésimas de porcentaje.
 - LocalStorage conserva los datos al recargar y sincroniza los cambios entre pestañas del mismo origen. Se mantienen la clave y el formato del prototipo, así como los identificadores válidos de registros antiguos. Si un préstamo desaparece durante una edición, el borrador queda disponible para copiarlo o cancelar.
 
-### Límite de edición simultánea
+## Limitaciones conocidas
 
-Si dos pestañas editan el mismo préstamo y ambas guardan, prevalece el último guardado para el registro completo. Mientras editas, los cambios de otra pestaña actualizan la lista y los indicadores sin reemplazar el borrador local.
+- Los datos se guardan en el navegador para el mismo origen. Si se borran los datos del sitio, se pierden los registros locales. La sincronización funciona entre pestañas del mismo origen y perfil de navegador.
+- Si dos pestañas editan el mismo préstamo y ambas guardan, prevalece el último guardado para el registro completo. Mientras editas, los cambios de otra pestaña actualizan la lista y los indicadores sin reemplazar el borrador local.
+- La cuota mensual que muestra el dashboard es estimada. El cálculo conserva el reparto exacto de los centavos sobrantes entre las cuotas.
 
 ## Arquitectura
 
@@ -39,7 +43,8 @@ Si dos pestañas editan el mismo préstamo y ambas guardan, prevalece el último
 
 ## Trabajo futuro
 
-Quedan pendientes la revisión integral de accesibilidad, la incorporación de Vitest y React Testing Library y la publicación de v0.3.0. Clientes, Pagos, Estadísticas, Calendario y Configuración aparecen en el menú como secciones futuras.
+- Implementar Clientes, Pagos, Estadísticas, Calendario y Configuración. Sus entradas de menú están reservadas para esas funciones.
+- Completar la revisión integral de accesibilidad e incorporar pruebas automatizadas de interfaz con Vitest y React Testing Library.
 
 ## Instalación
 
