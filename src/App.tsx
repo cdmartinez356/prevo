@@ -1,9 +1,14 @@
+import { useCallback, useRef, useState } from "react";
+
 import { Layout } from "./components/layout/Layout";
+import { Toast } from "./components/ui/Toast";
+import type { AvisoToast } from "./components/ui/Toast";
 import { TarjetasResumen } from "./features/prestamos/components/TarjetasResumen";
 import { FormularioPrestamo } from "./features/prestamos/components/FormularioPrestamo";
 import { TablaPrestamos } from "./features/prestamos/components/TablaPrestamos";
 
 import { usePrestamos } from "./features/prestamos/hooks/usePrestamos";
+import type { DatosPrestamo } from "./features/prestamos/tipos";
 
 export function App() {
 
@@ -18,6 +23,29 @@ export function App() {
         capitalCentavos,
         totalCentavos
     } = usePrestamos();
+
+    const [aviso, setAviso] = useState<AvisoToast | null>(null);
+    const siguienteAviso = useRef(0);
+
+    function mostrarAviso(mensaje: string) {
+        setAviso({ id: ++siguienteAviso.current, mensaje });
+    }
+
+    const cerrarAviso = useCallback((id: number) => {
+        setAviso(actual => actual?.id === id ? null : actual);
+    }, []);
+
+    function guardarYNotificar(datos: DatosPrestamo) {
+        guardarPrestamo(datos);
+        mostrarAviso(prestamoEnEdicion
+            ? "Préstamo actualizado correctamente."
+            : "Préstamo registrado correctamente.");
+    }
+
+    function eliminarYNotificar(id: string) {
+        borrarPrestamo(id);
+        mostrarAviso("Préstamo eliminado correctamente.");
+    }
 
     return (
         <Layout>
@@ -52,7 +80,7 @@ export function App() {
                         <FormularioPrestamo
                             key={prestamoEnEdicion ? `edicion:${prestamoEnEdicion.id}` : "nuevo"}
                             prestamoEnEdicion={prestamoEnEdicion}
-                            onGuardar={guardarPrestamo}
+                            onGuardar={guardarYNotificar}
                             onCancelar={cancelarEdicion}
                         />
                     </div>
@@ -61,11 +89,13 @@ export function App() {
                         <TablaPrestamos
                             prestamos={prestamos}
                             onEditar={editarPrestamo}
-                            onEliminar={borrarPrestamo}
+                            onEliminar={eliminarYNotificar}
                         />
                     </div>
                 </>
             )}
+
+            <Toast aviso={aviso} onCerrar={cerrarAviso} />
 
         </Layout>
     );
