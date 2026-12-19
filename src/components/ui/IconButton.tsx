@@ -11,7 +11,7 @@ export interface IconButtonProps extends Omit<
 }
 
 const estiloBoton =
-    "cursor-pointer rounded-md p-2 disabled:cursor-default " +
+    "cursor-pointer rounded-md p-2 disabled:cursor-default disabled:opacity-50 " +
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary";
 
 const estilosPorVariante = {

@@ -22,11 +22,11 @@ export function Sidebar() {
     return (
         <aside className="border-b border-border-default bg-surface-default lg:border-b-0 lg:border-r">
 
-            <div className="p-8">
+            <div className="p-8 lg:flex lg:h-26 lg:items-center">
                 <img
                     src={logoPrevo}
                     alt="Prevo"
-                    className="h-10 w-auto"
+                    className="h-10 w-auto lg:h-auto lg:w-[100px]"
                 />
             </div>
 

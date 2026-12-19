@@ -79,7 +79,7 @@ export function TablaPrestamos({
 
                 <table className="w-full min-w-[720px] text-left text-sm">
 
-                    <thead className="bg-brand-secondary/10">
+                    <thead className="bg-brand-secondary/10 lg:[clip-path:inset(0_round_var(--radius-lg)_var(--radius-lg)_0_0)]">
 
                         <tr>
                             <th scope="col" className="p-4 font-medium">Cliente</th>
@@ -205,14 +205,14 @@ export function TablaPrestamos({
                         ref={botonCancelar}
                         type="button"
                         onClick={cerrarConfirmacion}
-                        className="cursor-pointer rounded-lg border border-border-default px-4 py-3 text-sm font-medium hover:bg-brand-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary"
+                        className="cursor-pointer rounded-lg border border-border-default px-4 py-3 text-sm font-medium enabled:hover:bg-brand-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-default disabled:opacity-50"
                     >
                         Cancelar
                     </button>
                     <button
                         type="button"
                         onClick={confirmarEliminacion}
-                        className="cursor-pointer rounded-lg bg-feedback-error px-4 py-3 text-sm font-medium text-text-inverse hover:bg-feedback-error/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-feedback-error"
+                        className="cursor-pointer rounded-lg bg-feedback-error px-4 py-3 text-sm font-medium text-text-inverse enabled:hover:bg-feedback-error/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-feedback-error disabled:cursor-default disabled:opacity-50"
                     >
                         Eliminar
                     </button>

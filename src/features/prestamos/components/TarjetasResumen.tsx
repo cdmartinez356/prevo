@@ -26,7 +26,7 @@ export function TarjetasResumen({
                         src={isotipoPrevo}
                         alt=""
                         aria-hidden="true"
-                        className="pointer-events-none absolute -bottom-5 right-0 w-52 opacity-15"
+                        className="pointer-events-none absolute -bottom-5 right-0 w-52 opacity-15 lg:w-56"
                     />
 
                     <div className="relative z-10">

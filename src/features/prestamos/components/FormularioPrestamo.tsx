@@ -169,7 +169,7 @@ export function FormularioPrestamo({
 
                         <button
                             type="submit"
-                            className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-primary py-3 text-sm font-medium hover:bg-brand-primary/80"
+                            className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-primary py-3 text-sm font-medium enabled:hover:bg-brand-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-default disabled:opacity-50"
                         >
                             {editando
                                 ? <Save size={20} aria-hidden="true" />
@@ -183,7 +183,7 @@ export function FormularioPrestamo({
                             <button
                                 type="button"
                                 onClick={onCancelar}
-                                className="cursor-pointer rounded-lg border border-border-default px-4 py-3 text-sm"
+                                className="cursor-pointer rounded-lg border border-border-default px-4 py-3 text-sm enabled:hover:bg-brand-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-default disabled:opacity-50"
                             >
                                 Cancelar
                             </button>
