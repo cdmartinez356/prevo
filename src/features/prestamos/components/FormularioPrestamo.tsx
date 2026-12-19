@@ -91,7 +91,7 @@ export function FormularioPrestamo({
 
     return (
         <>
-            <Card>
+            <Card className="@container max-md:p-4">
 
                 <h2 className="mb-3 text-xl font-semibold">
                     {editando ? "Editar préstamo" : "Nuevo préstamo"}
@@ -115,20 +115,22 @@ export function FormularioPrestamo({
                         mensajeError={obtenerMensajeError("prestatario")}
                     />
 
-                    <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-4 md:@max-[29rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,.9fr)_minmax(0,.9fr)]">
 
-                        <Input
-                            id="monto"
-                            etiqueta="Monto"
-                            type="text"
-                            inputMode="decimal"
-                            placeholder="0.00"
-                            prefijo="$"
-                            sufijo="USD"
-                            value={monto}
-                            onChange={(evento) => setMonto(evento.target.value)}
-                            mensajeError={obtenerMensajeError("monto")}
-                        />
+                        <div className="col-span-2 min-w-0 md:col-span-1">
+                            <Input
+                                id="monto"
+                                etiqueta="Monto"
+                                type="text"
+                                inputMode="decimal"
+                                placeholder="0.00"
+                                prefijo="$"
+                                sufijo="USD"
+                                value={monto}
+                                onChange={(evento) => setMonto(evento.target.value)}
+                                mensajeError={obtenerMensajeError("monto")}
+                            />
+                        </div>
 
                         <Input
                             id="tasaAnual"

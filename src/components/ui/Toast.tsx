@@ -58,7 +58,7 @@ export function Toast({ aviso, onCerrar }: ToastProps) {
     }, [aviso, onCerrar]);
 
     return (
-        <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 sm:inset-x-auto sm:right-6 sm:bottom-6">
+        <div className="pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-50 sm:inset-x-auto sm:right-6 sm:bottom-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
             <div
                 ref={contenedor}
                 className={aviso

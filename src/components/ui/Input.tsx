@@ -32,7 +32,7 @@ export function Input({
             <label htmlFor={id} className="mb-1.5 block text-sm">
                 {etiqueta}
             </label>
-            <div className={`flex h-11 w-full items-center gap-1 rounded-lg border px-3 text-sm ${borde}`}>
+            <div className={`flex h-11 w-full items-center gap-1 rounded-lg border px-3 text-sm max-xl:h-[46px] max-xl:text-base ${borde}`}>
                 {prefijo && (
                     <span aria-hidden="true" className="shrink-0 select-none text-text-secondary">
                         {prefijo}

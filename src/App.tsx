@@ -51,7 +51,7 @@ export function App() {
         <Layout>
 
             <header>
-                <h1 className="text-3xl font-bold text-text-primary">
+                <h1 className="text-2xl font-bold text-text-primary md:text-3xl">
                     Préstamos
                 </h1>
 
@@ -76,16 +76,18 @@ export function App() {
                         />
                     </div>
 
-                    <div className="mt-6 grid gap-4 lg:grid-cols-2">
-                        <FormularioPrestamo
-                            key={prestamoEnEdicion ? `edicion:${prestamoEnEdicion.id}` : "nuevo"}
-                            prestamoEnEdicion={prestamoEnEdicion}
-                            onGuardar={guardarYNotificar}
-                            onCancelar={cancelarEdicion}
-                        />
+                    <div className="mt-6 @container">
+                        <div className="grid gap-6 max-xl:@min-[56rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-4 xl:grid-cols-2">
+                            <FormularioPrestamo
+                                key={prestamoEnEdicion ? `edicion:${prestamoEnEdicion.id}` : "nuevo"}
+                                prestamoEnEdicion={prestamoEnEdicion}
+                                onGuardar={guardarYNotificar}
+                                onCancelar={cancelarEdicion}
+                            />
+                        </div>
                     </div>
 
-                    <div className="mt-6">
+                    <div className="mt-6 @container">
                         <TablaPrestamos
                             prestamos={prestamos}
                             onEditar={editarPrestamo}

@@ -1,8 +1,8 @@
 import type { LucideIcon } from "lucide-react";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 export interface IconButtonProps extends Omit<
-    ComponentPropsWithoutRef<"button">,
+    ComponentPropsWithRef<"button">,
     "children" | "type"
 > {
     "aria-label": string;
@@ -11,7 +11,8 @@ export interface IconButtonProps extends Omit<
 }
 
 const estiloBoton =
-    "cursor-pointer rounded-md p-2 disabled:cursor-default disabled:opacity-50 " +
+    "cursor-pointer rounded-md p-2 max-xl:inline-grid max-xl:min-h-11 max-xl:min-w-11 max-xl:place-items-center " +
+    "pointer-coarse:inline-grid pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:place-items-center disabled:cursor-default disabled:opacity-50 " +
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary";
 
 const estilosPorVariante = {

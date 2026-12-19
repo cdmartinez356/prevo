@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+:root:has(dialog[data-menu][open]) {
+    overflow: hidden;
+}
+
 /* Primitive Tokens */
 @theme {
     --color-mint: #C3F4B8;
