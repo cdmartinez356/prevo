@@ -1,7 +1,7 @@
-import type { DatosPrestamo, ResultadoPrestamo } from "./tipos";
+import type { DatosFinancierosPrestamo, ResultadoPrestamo } from "./tipos";
 
 export function calcularPrestamo(
-    prestamo: DatosPrestamo
+    prestamo: DatosFinancierosPrestamo
 ): ResultadoPrestamo {
 
     const interesCentavos = Math.round(

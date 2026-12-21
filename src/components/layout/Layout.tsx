@@ -7,7 +7,7 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
     return (
-        <div className="min-h-screen bg-surface-default pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] xl:grid xl:h-dvh xl:grid-cols-[240px_minmax(0,1fr)] xl:overflow-hidden">
+        <div className="layout-prevo min-h-screen bg-surface-default pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] xl:grid xl:h-dvh xl:grid-cols-[240px_minmax(0,1fr)] xl:overflow-hidden">
 
             <Sidebar />
 

@@ -1,6 +1,113 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { esEnteroEnRango, PATRON_NOMBRE, obtenerErrorPrestamo, procesarEntradaPrestamo } from "../src/features/prestamos/validaciones.ts";
+import { esEnteroEnRango, evaluarCampoFormulario, normalizarCerosIniciales, obtenerDatosFinancieros, PATRON_NOMBRE, obtenerErrorPrestamo, procesarEntradaPrestamo } from "../src/features/prestamos/validaciones.ts";
+import { calcularPrestamo } from "../src/features/prestamos/calculos.ts";
+
+test("Quita ceros iniciales de valores financieros válidos al salir del campo", () => {
+    for (const [campo, entrada, esperado] of [
+        ["monto", "01", "1"],
+        ["monto", "00025", "25"],
+        ["monto", "00025.50", "25.50"],
+        ["monto", "00025,50", "25,50"],
+        ["tasaAnual", "00.50", "0.50"],
+        ["tasaAnual", "00,50", "0,50"],
+        ["tasaAnual", "00", "0"],
+        ["meses", "012", "12"]
+    ]) {
+        assert.equal(normalizarCerosIniciales(campo, entrada), esperado);
+    }
+});
+
+test("Conserva vacíos, formatos incompletos y valores fuera del rango al normalizar", () => {
+    for (const [campo, entrada] of [
+        ["monto", ""], ["monto", "00.50"], ["monto", "00025,"], ["monto", "0100001"],
+        ["tasaAnual", "0100,01"], ["tasaAnual", "00.123"], ["meses", "000"], ["meses", "061"], ["meses", "01,5"]
+    ]) {
+        assert.equal(normalizarCerosIniciales(campo, entrada), entrada);
+    }
+});
+
+test("Distingue nombres en edición, nombres válidos e intentos rechazados", () => {
+    for (const nombre of ["María López", "José Martínez", "Carlos Daniel Martínez", "Ñuñoa", "A".repeat(30)]) {
+        assert.equal(evaluarCampoFormulario("prestatario", nombre, false).error, undefined, nombre);
+    }
+    for (const nombre of ["", "   "]) {
+        assert.equal(evaluarCampoFormulario("prestatario", nombre, true).error, undefined);
+        assert.equal(evaluarCampoFormulario("prestatario", nombre, false).error, "Ingresa un nombre.");
+    }
+    for (const nombre of ["Carlos2", "María@"]) {
+        assert.deepEqual(evaluarCampoFormulario("prestatario", nombre, true), {
+            aceptar: false, error: "Solo letras y espacios."
+        });
+    }
+    assert.deepEqual(evaluarCampoFormulario("prestatario", "A".repeat(31), true), {
+        aceptar: false, error: "Máximo 30 caracteres."
+    });
+});
+
+test("Previene formatos de monto inválidos y distingue valores parciales y límites", () => {
+    for (const monto of ["1", "1.00", "100", "100.50", "100,50", "100000", "100000.00"]) {
+        assert.equal(evaluarCampoFormulario("monto", monto, false).error, undefined, monto);
+    }
+    for (const monto of ["0", "0.99", "", "12.", "12,"]) {
+        assert.deepEqual(evaluarCampoFormulario("monto", monto, true), { aceptar: true }, monto);
+        assert.ok(evaluarCampoFormulario("monto", monto, false).error, monto);
+    }
+    const rechazados = {
+        "999999999999": "Máximo $100,000.",
+        "12.345": "Máximo 2 decimales.",
+        "12..5": "Usa un solo separador.",
+        "12,5.2": "Usa un solo separador.",
+        "-10": "Usa solo números.",
+        "+10": "Usa solo números.",
+        "1e5": "Usa solo números.",
+        abc: "Usa solo números.",
+        "12abc34": "Usa solo números."
+    };
+    for (const [monto, error] of Object.entries(rechazados)) {
+        assert.deepEqual(evaluarCampoFormulario("monto", monto, true), { aceptar: false, error }, monto);
+    }
+    assert.deepEqual(evaluarCampoFormulario("monto", "100000.01", true), {
+        aceptar: true, error: "Máximo $100,000."
+    });
+});
+
+test("Verifica en tiempo real los rangos y formatos de interés anual y plazo", () => {
+    for (const interes of ["0", "0.01", "12.50", "12,50", "99.99", "100", "100.00"]) {
+        assert.equal(evaluarCampoFormulario("tasaAnual", interes, false).error, undefined, interes);
+    }
+    for (const interes of ["100.01", "120"]) {
+        assert.equal(evaluarCampoFormulario("tasaAnual", interes, true).error, "Entre 0 y 100 %.");
+    }
+    for (const interes of ["33xd", "-1"]) assert.equal(evaluarCampoFormulario("tasaAnual", interes, true).aceptar, false);
+    assert.equal(evaluarCampoFormulario("tasaAnual", "", false).error, "Ingresa el interés.");
+
+    for (const plazo of ["1", "12", "60"]) {
+        assert.equal(evaluarCampoFormulario("meses", plazo, false).error, undefined, plazo);
+    }
+    assert.equal(evaluarCampoFormulario("meses", "0", true).error, undefined);
+    for (const plazo of ["0", "61", "999"]) {
+        assert.equal(evaluarCampoFormulario("meses", plazo, false).error, "Entre 1 y 60 meses.");
+    }
+    for (const plazo of ["1.5", "1,5", "xd", "-5", "+5", "1e2"]) {
+        assert.deepEqual(evaluarCampoFormulario("meses", plazo, true), {
+            aceptar: false, error: "Solo números enteros."
+        });
+    }
+    assert.equal(evaluarCampoFormulario("meses", "", false).error, "Ingresa un plazo.");
+});
+
+test("Calcula el resumen con datos financieros válidos aunque el nombre impida guardar", () => {
+    const datos = obtenerDatosFinancieros("100,01", "0", "12");
+    assert.deepEqual(datos, { montoCentavos: 10001, tasaAnualCentesimas: 0, meses: 12 });
+    assert.equal(procesarEntradaPrestamo("", "100,01", "0", "12").valido, false);
+    assert.deepEqual(calcularPrestamo(datos), {
+        totalCentavos: 10001, cuotaCentavos: 833, mesesConCentavoExtra: 5
+    });
+    for (const campos of [["100,", "0", "12"], ["1", "100.01", "1"], ["1", "0", "61"]]) {
+        assert.equal(obtenerDatosFinancieros(...campos), null);
+    }
+});
 
 // Validación de nombres
 

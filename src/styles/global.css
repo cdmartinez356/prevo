@@ -1,7 +1,214 @@
 @import "tailwindcss";
 
-:root:has(dialog[data-menu][open]) {
+:root {
+    --altura-contenido-header: 4rem;
+    --altura-header-mobile: calc(var(--altura-contenido-header) + 1px + env(safe-area-inset-top, 0px));
+    --duracion-feedback: 120ms;
+    --duracion-estado-interactivo: 150ms;
+    --duracion-salida-overlay: 180ms;
+    --duracion-entrada-movimiento: 250ms;
+}
+
+@media (width < 80rem) {
+    :root {
+        scrollbar-gutter: stable;
+    }
+}
+
+:root:has(dialog:is([data-menu], [data-confirmacion])[open]) {
     overflow: hidden;
+    scrollbar-gutter: auto;
+}
+
+:root:has(dialog:is([data-menu], [data-confirmacion])[open]) .layout-prevo {
+    padding-right: calc(env(safe-area-inset-right, 0px) + var(--reserva-dialogo, 0px));
+}
+
+.transicion-control {
+    transition: color var(--duracion-estado-interactivo) ease-out,
+        background-color var(--duracion-estado-interactivo) ease-out,
+        border-color var(--duracion-estado-interactivo) ease-out,
+        box-shadow var(--duracion-estado-interactivo) ease-out;
+}
+
+.tarjeta-capital {
+    --relleno-capital: 1rem;
+    padding: var(--relleno-capital);
+}
+
+.espacio-isotipo {
+    /* El espacio que sobra junto al importe orienta la moneda sin recortarla. */
+    container: espacio-isotipo / inline-size;
+    inset: calc(-1 * var(--relleno-capital)) calc(-1 * var(--relleno-capital))
+        calc(-1 * var(--relleno-capital)) 0.75rem;
+}
+
+.isotipo-capital {
+    --ancho-isotipo: clamp(7rem, 100cqi + 0.75rem, 10rem);
+    --alto-isotipo: calc(var(--ancho-isotipo) * 127 / 121);
+    right: -0.75rem;
+    top: clamp(100% - var(--alto-isotipo) + 1.75rem, 22rem - 256cqi, 6.25rem);
+    width: var(--ancho-isotipo);
+    height: auto;
+}
+
+@media (width < 48rem) {
+    .tarjeta-capital [data-importe-extenso] {
+        font-size: min(2rem, 12.5cqi);
+    }
+
+    @container espacio-isotipo (width < 4rem) {
+        .isotipo-capital {
+            display: none;
+        }
+    }
+}
+
+@media (width >= 48rem) {
+    .tarjeta-capital {
+        --relleno-capital: 1.5rem;
+    }
+
+    .isotipo-capital {
+        --ancho-isotipo: clamp(9.5rem, 100cqi + 1.25rem, 12.875rem);
+        right: clamp(-3rem, 34cqi - 4.875rem, -1.5rem);
+        top: clamp(56% - var(--alto-isotipo) / 2, 16rem - 200cqi, 7rem);
+    }
+}
+
+@media (width >= 80rem) {
+    .isotipo-capital {
+        --ancho-isotipo: clamp(13rem, 75cqi + 2.625rem, 16.5rem);
+        right: -1.75rem;
+        top: clamp(50% - var(--alto-isotipo) * 0.437, 29rem - 200cqi, 7rem);
+    }
+}
+
+dialog:is([data-menu], [data-confirmacion])[open] {
+    transition: transform var(--duracion-entrada-overlay) ease-out,
+        opacity var(--duracion-entrada-overlay) ease-out;
+}
+
+dialog:is([data-menu], [data-confirmacion])[open]::backdrop {
+    transition: opacity var(--duracion-entrada-overlay) ease-out;
+}
+
+dialog[data-menu],
+dialog[data-menu]::backdrop {
+    --duracion-entrada-overlay: var(--duracion-entrada-movimiento);
+    --duracion-cierre-overlay: var(--duracion-salida-overlay);
+}
+
+dialog[data-confirmacion],
+dialog[data-confirmacion]::backdrop {
+    --duracion-entrada-overlay: var(--duracion-estado-interactivo);
+    --duracion-cierre-overlay: var(--duracion-estado-interactivo);
+}
+
+dialog:is([data-menu], [data-confirmacion])[open][data-saliendo],
+dialog:is([data-menu], [data-confirmacion])[open][data-saliendo]::backdrop {
+    transition-duration: var(--duracion-cierre-overlay);
+    transition-timing-function: ease-in;
+    pointer-events: none;
+}
+
+dialog[data-menu][open][data-saliendo] {
+    transform: translateX(-100%);
+}
+
+dialog[data-confirmacion][open][data-saliendo],
+dialog:is([data-menu], [data-confirmacion])[open][data-saliendo]::backdrop {
+    opacity: 0;
+}
+
+@starting-style {
+    dialog[data-menu][open] {
+        transform: translateX(-100%);
+    }
+
+    dialog[data-confirmacion][open],
+    dialog:is([data-menu], [data-confirmacion])[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+.posicion-toast {
+    --margen-toast: 1rem;
+    top: calc(var(--altura-header-mobile) + var(--margen-toast));
+    padding-inline: max(var(--margen-toast), env(safe-area-inset-left, 0px))
+        max(var(--margen-toast), env(safe-area-inset-right, 0px));
+}
+
+.panel-toast {
+    --desplazamiento-toast: translateY(-12px);
+    animation: entrada-toast var(--duracion-entrada-movimiento) ease-out both;
+}
+
+.panel-toast[data-toast-salida] {
+    animation: salida-toast var(--duracion-salida-overlay) ease-in both;
+}
+
+@media (width >= 80rem) {
+    .posicion-toast {
+        --margen-toast: 1.5rem;
+        top: calc(env(safe-area-inset-top, 0px) + var(--margen-toast));
+    }
+
+    .panel-toast {
+        --desplazamiento-toast: translateX(28px);
+    }
+}
+
+.modo-formulario {
+    animation: entrada-opacidad var(--duracion-estado-interactivo) ease-out;
+}
+
+.espacio-error-campo {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duracion-feedback) ease-out;
+}
+
+.espacio-error-campo[data-con-error] {
+    grid-template-rows: 1fr;
+}
+
+.espacio-error-campo[data-con-error] .error-campo {
+    animation: entrada-error var(--duracion-feedback) ease-out both;
+}
+
+@keyframes entrada-toast {
+    from { transform: var(--desplazamiento-toast); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+@keyframes salida-toast {
+    from { transform: var(--posicion-salida-toast, none); opacity: var(--opacidad-salida-toast, 1); }
+    to { transform: var(--desplazamiento-toast); opacity: 0; }
+}
+
+@keyframes entrada-opacidad {
+    from { opacity: 0; }
+}
+
+@keyframes entrada-error {
+    from { transform: translateY(-4px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duracion-feedback: 0ms;
+        --duracion-estado-interactivo: 0ms;
+        --duracion-salida-overlay: 0ms;
+        --duracion-entrada-movimiento: 0ms;
+    }
+
+    .panel-toast,
+    .panel-toast[data-toast-salida],
+    .modo-formulario,
+    .espacio-error-campo[data-con-error] .error-campo {
+        animation: none;
+    }
 }
 
 /* Primitive Tokens */
@@ -14,6 +221,11 @@
     --color-moss: #496542;
     --color-ink: #0B0E09;
     --color-yellow: #FFEB00;
+    --color-border-suave: #D5DAD3;
+    --color-surface-interactiva: #E9EDE7;
+    --color-marca-interactiva: #E9F4E5;
+    --color-error-interactivo: #FEE2E2;
+    --color-error-presionado: #FECACA;
     /* Typography */
     --font-sans: "DM Sans Variable", sans-serif;
     --font-brand: "Quicksand Variable", sans-serif;

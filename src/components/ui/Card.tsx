@@ -1,6 +1,6 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
-export interface CardProps extends ComponentPropsWithoutRef<"section"> {
+export interface CardProps extends ComponentPropsWithRef<"section"> {
     children: ReactNode;
     elemento?: "section" | "article";
     variante?: "panel" | "compacta";

@@ -24,15 +24,15 @@ export function Input({
         ? [atributos["aria-describedby"], idError].filter(Boolean).join(" ")
         : atributos["aria-describedby"];
     const borde = invalido && invalido !== "false"
-        ? "border-feedback-error focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-feedback-error"
-        : "border-slate focus-within:border-brand-secondary";
+        ? "border-feedback-error focus-within:inset-ring-feedback-error"
+        : "border-slate hover:not-focus-within:border-[color-mix(in_srgb,var(--color-slate)_75%,var(--color-ink))] focus-within:border-brand-secondary focus-within:inset-ring-brand-secondary";
 
     return (
-        <div>
+        <div className="min-w-0">
             <label htmlFor={id} className="mb-1.5 block text-sm">
                 {etiqueta}
             </label>
-            <div className={`flex h-11 w-full items-center gap-1 rounded-lg border px-3 text-sm max-xl:h-[46px] max-xl:text-base ${borde}`}>
+            <div className={`transicion-control flex h-11 w-full min-w-0 items-center gap-1.5 rounded-lg border px-3 text-sm focus-within:inset-ring-1 max-xl:h-[46px] max-xl:text-base has-disabled:bg-surface-interactiva has-disabled:hover:border-slate forced-colors:focus-within:outline forced-colors:focus-within:-outline-offset-2 forced-colors:focus-within:outline-[Highlight] ${borde}`}>
                 {prefijo && (
                     <span aria-hidden="true" className="shrink-0 select-none text-text-secondary">
                         {prefijo}
@@ -51,12 +51,14 @@ export function Input({
                     </span>
                 )}
             </div>
-            {mensajeError && (
-                <p id={idError} role="alert" className="mt-1.5 flex items-baseline gap-1 text-xs text-feedback-error">
-                    <CircleAlert size={14} aria-hidden="true" className="shrink-0 self-center" />
-                    <span>{mensajeError}</span>
-                </p>
-            )}
+            <div className="espacio-error-campo" data-con-error={mensajeError ? "" : undefined}>
+                <div className="min-h-0 overflow-hidden">
+                    <p id={idError} className="error-campo mt-1.5 flex min-h-4 items-start gap-1 text-xs text-feedback-error" aria-hidden={!mensajeError}>
+                        {mensajeError && <CircleAlert size={14} aria-hidden="true" className="mt-px shrink-0" />}
+                        <span className="min-w-0 wrap-break-word">{mensajeError}</span>
+                    </p>
+                </div>
+            </div>
         </div>
     );
 }

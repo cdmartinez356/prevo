@@ -15,6 +15,7 @@ export function ResumenPrestamo({
     const totalCentavos = resultado?.totalCentavos ?? 0;
     const cuotaCentavos = resultado?.cuotaCentavos ?? 0;
     const interesCentavos = totalCentavos - capitalCentavos;
+    const cuotasConCentavo = resultado?.mesesConCentavoExtra ?? 0;
 
     return (
         <Card>
@@ -31,11 +32,11 @@ export function ResumenPrestamo({
                 {formatearMoneda(cuotaCentavos)}
             </p>
 
-            {!!resultado?.mesesConCentavoExtra && (
-                <p className="mt-2 text-xs text-text-secondary">
-                    {resultado.mesesConCentavoExtra} cuotas incluyen $0.01 adicional.
-                </p>
-            )}
+            <div className="mt-2 min-h-4 text-xs text-text-secondary">
+                {cuotasConCentavo > 0 && (
+                    <p>{cuotasConCentavo} {cuotasConCentavo === 1 ? "cuota incluye" : "cuotas incluyen"} $0.01 adicional.</p>
+                )}
+            </div>
 
             <div className="my-4 border-t border-border-default" />
 
