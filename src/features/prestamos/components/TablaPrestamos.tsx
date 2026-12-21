@@ -1,7 +1,9 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import { CircleAlert, ClipboardList, Pencil, Trash2, X } from "lucide-react";
 import { Card } from "../../../components/ui/Card";
 import { IconButton } from "../../../components/ui/IconButton";
+import { abrirDialogo, cerrarDialogo } from "../../../components/ui/cerrarDialogo";
 import { formatearMoneda } from "../formato";
 
 import type { Prestamo } from "../tipos";
@@ -17,6 +19,13 @@ const separadores =
     "xl:[&>*+*]:relative xl:[&>*+*]:before:pointer-events-none xl:[&>*+*]:before:absolute " +
     "xl:[&>*+*]:before:inset-y-3 xl:[&>*+*]:before:left-0 xl:[&>*+*]:before:w-px xl:[&>*+*]:before:bg-border-default";
 
+function estaEnBackdrop(evento: MouseEvent<HTMLDialogElement>): boolean {
+    if (evento.target !== evento.currentTarget) return false;
+    const { left, right, top, bottom } = evento.currentTarget.getBoundingClientRect();
+    return evento.clientX < left || evento.clientX >= right ||
+        evento.clientY < top || evento.clientY >= bottom;
+}
+
 export function TablaPrestamos({
     prestamos,
     onEditar,
@@ -26,7 +35,11 @@ export function TablaPrestamos({
     const [prestamoSeleccionado, setPrestamoSeleccionado] = useState<Prestamo | null>(null);
     const [error, setError] = useState("");
     const dialogo = useRef<HTMLDialogElement>(null);
+    const accionesConfirmacion = useRef<HTMLDivElement>(null);
+    const punteroExterior = useRef<number | null>(null);
     const botonCancelar = useRef<HTMLButtonElement>(null);
+    const focoAlReordenar = useRef<HTMLButtonElement | null>(null);
+    const [accionesVerticales, setAccionesVerticales] = useState(false);
     const botonOrigen = useRef<HTMLButtonElement | null>(null);
     const encabezadoTabla = useRef<HTMLHeadingElement>(null);
     const idTitulo = useId();
@@ -36,7 +49,7 @@ export function TablaPrestamos({
 
     useLayoutEffect(() => {
         if (prestamoSeleccionado) {
-            dialogo.current?.showModal();
+            abrirDialogo(dialogo.current);
             botonCancelar.current?.focus();
             return;
         }
@@ -44,10 +57,39 @@ export function TablaPrestamos({
         const origen = botonOrigen.current;
         if (origen) {
             const destino = origen.getClientRects().length ? origen : encabezadoTabla.current;
-            destino?.focus();
+            destino?.focus({ preventScroll: true });
             botonOrigen.current = null;
         }
     }, [prestamoSeleccionado]);
+
+    useLayoutEffect(() => {
+        const contenedor = accionesConfirmacion.current;
+        const elemento = dialogo.current;
+        if (!prestamoSeleccionado || !contenedor || !elemento) {
+            focoAlReordenar.current = null;
+            return;
+        }
+
+        focoAlReordenar.current?.focus({ preventScroll: true });
+        focoAlReordenar.current = null;
+
+        function actualizarOrden() {
+            if (!contenedor || !elemento?.open) return;
+            const vertical = getComputedStyle(contenedor).flexDirection === "column";
+            if (vertical === accionesVerticales) return;
+
+            const activo = document.activeElement;
+            focoAlReordenar.current = activo instanceof HTMLButtonElement && contenedor.contains(activo)
+                ? activo
+                : null;
+            setAccionesVerticales(vertical);
+        }
+
+        actualizarOrden();
+        const observador = new ResizeObserver(actualizarOrden);
+        observador.observe(elemento);
+        return () => observador.disconnect();
+    }, [prestamoSeleccionado, accionesVerticales]);
 
     function solicitarEliminacion(prestamo: Prestamo, origen: HTMLButtonElement) {
         botonOrigen.current = origen;
@@ -55,16 +97,18 @@ export function TablaPrestamos({
     }
 
     function cerrarConfirmacion() {
-        dialogo.current?.close();
+        punteroExterior.current = null;
+        void cerrarDialogo(dialogo.current);
     }
 
     function limpiarConfirmacion() {
+        if (dialogo.current?.open) return;
         setPrestamoSeleccionado(null);
         setError("");
     }
 
     function confirmarEliminacion() {
-        if (!prestamoSeleccionado) return;
+        if (!prestamoSeleccionado || dialogo.current?.hasAttribute("data-saliendo")) return;
 
         try {
             onEliminar(prestamoSeleccionado.id);
@@ -79,14 +123,16 @@ export function TablaPrestamos({
             <>
                 <IconButton
                     icono={Pencil}
-                    variante="marca"
+                    variante="editar"
                     aria-label={`Editar préstamo de ${prestamo.prestatario}`}
+                    className="[&>svg]:size-4"
                     onClick={() => onEditar(prestamo.id)}
                 />
                 <IconButton
                     icono={Trash2}
                     variante="destructiva"
                     aria-label={`Eliminar préstamo de ${prestamo.prestatario}`}
+                    className="[&>svg]:size-4"
                     onClick={(evento) => solicitarEliminacion(prestamo, evento.currentTarget)}
                 />
             </>
@@ -114,6 +160,29 @@ export function TablaPrestamos({
             <p className="mt-2 text-base font-medium text-text-primary">No hay préstamos registrados</p>
             <p className="mt-2 text-sm text-text-secondary">Registra tu primer préstamo para comenzar.</p>
         </>
+    );
+
+    const cancelar = (
+        <button
+            key="cancelar"
+            ref={botonCancelar}
+            type="button"
+            onClick={cerrarConfirmacion}
+            className="transicion-control cursor-pointer rounded-lg border border-border-default bg-surface-default px-4 py-3 text-sm font-medium enabled:hover:bg-brand-secondary/10 enabled:active:bg-border-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-default disabled:opacity-50"
+        >
+            Cancelar
+        </button>
+    );
+    const eliminar = (
+        <button
+            key="eliminar"
+            type="button"
+            onClick={confirmarEliminacion}
+            className="transicion-control flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-feedback-error/10 px-4 py-3 text-sm font-medium text-feedback-error enabled:hover:bg-feedback-error/15 enabled:active:bg-feedback-error/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-feedback-error disabled:cursor-default disabled:opacity-50"
+        >
+            <Trash2 size={20} aria-hidden="true" />
+            Eliminar préstamo
+        </button>
     );
 
     return (
@@ -253,6 +322,29 @@ export function TablaPrestamos({
 
             <dialog
                 ref={dialogo}
+                data-confirmacion=""
+                onPointerDown={evento => {
+                    punteroExterior.current = evento.isPrimary && evento.button === 0 && estaEnBackdrop(evento)
+                        ? evento.pointerId
+                        : null;
+                }}
+                onPointerUp={evento => {
+                    if (punteroExterior.current !== evento.pointerId || !estaEnBackdrop(evento)) {
+                        punteroExterior.current = null;
+                    }
+                }}
+                onPointerCancel={() => {
+                    punteroExterior.current = null;
+                }}
+                onClick={evento => {
+                    const clicExterior = punteroExterior.current !== null && estaEnBackdrop(evento);
+                    punteroExterior.current = null;
+                    if (clicExterior) cerrarConfirmacion();
+                }}
+                onCancel={evento => {
+                    evento.preventDefault();
+                    cerrarConfirmacion();
+                }}
                 aria-labelledby={idTitulo}
                 aria-describedby={`${idDescripcion} ${idDatos} ${idAdvertencia}`}
                 onClose={limpiarConfirmacion}
@@ -303,23 +395,8 @@ export function TablaPrestamos({
                         </p>
                     )}
                 </div>
-                <div className="flex flex-wrap justify-end gap-2 border-t border-border-default bg-brand-secondary/[0.035] px-6 py-4 @max-[20.75rem]:flex-col">
-                    <button
-                        ref={botonCancelar}
-                        type="button"
-                        onClick={cerrarConfirmacion}
-                        className="cursor-pointer rounded-lg border border-border-default bg-surface-default px-4 py-3 text-sm font-medium enabled:hover:bg-brand-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-default disabled:opacity-50"
-                    >
-                        Cancelar
-                    </button>
-                    <button
-                        type="button"
-                        onClick={confirmarEliminacion}
-                        className="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-feedback-error/10 px-4 py-3 text-sm font-medium text-feedback-error enabled:hover:bg-feedback-error/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-feedback-error disabled:cursor-default disabled:opacity-50"
-                    >
-                        <Trash2 size={20} aria-hidden="true" />
-                        Eliminar préstamo
-                    </button>
+                <div ref={accionesConfirmacion} className="flex flex-wrap justify-end gap-2 border-t border-border-default bg-brand-secondary/[0.035] px-6 py-4 @max-[20.75rem]:flex-col">
+                    {accionesVerticales ? [eliminar, cancelar] : [cancelar, eliminar]}
                 </div>
             </dialog>
 

@@ -34,8 +34,8 @@ export function App() {
         if (solicitudFoco > 0) campoNombre.current?.focus();
     }, [solicitudFoco]);
 
-    function mostrarAviso(mensaje: string) {
-        setAviso({ id: ++siguienteAviso.current, mensaje });
+    function mostrarAviso(titulo: string, mensaje: string) {
+        setAviso({ id: ++siguienteAviso.current, titulo, mensaje });
     }
 
     const cerrarAviso = useCallback((id: number) => {
@@ -45,9 +45,11 @@ export function App() {
     function guardarYNotificar(datos: DatosPrestamo) {
         guardarPrestamo(datos);
         setSolicitudFoco(solicitud => solicitud + 1);
-        mostrarAviso(prestamoEnEdicion
-            ? "Préstamo actualizado correctamente."
-            : "Préstamo registrado correctamente.");
+        if (prestamoEnEdicion) {
+            mostrarAviso("Préstamo actualizado", "Los cambios se guardaron correctamente.");
+        } else {
+            mostrarAviso("Préstamo registrado", "El préstamo se guardó correctamente.");
+        }
     }
 
     function cancelarYEnfocar() {
@@ -57,7 +59,7 @@ export function App() {
 
     function eliminarYNotificar(id: string) {
         borrarPrestamo(id);
-        mostrarAviso("Préstamo eliminado correctamente.");
+        mostrarAviso("Préstamo eliminado", "El préstamo se eliminó correctamente.");
     }
 
     return (
@@ -94,7 +96,6 @@ export function App() {
                     <div className="mt-6 @container">
                         <div className="grid gap-6 max-xl:@4xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-4 xl:grid-cols-2">
                             <FormularioPrestamo
-                                key={prestamoEnEdicion ? `edicion:${prestamoEnEdicion.id}` : "nuevo"}
                                 prestamoEnEdicion={prestamoEnEdicion}
                                 prestamoEliminado={prestamoEliminado}
                                 campoNombre={campoNombre}

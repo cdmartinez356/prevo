@@ -13,6 +13,8 @@ export function TarjetasResumen({
     cantidadPrestamos,
     totalCentavos
 }: TarjetasResumenProps) {
+    const importeCapital = formatearMoneda(capitalCentavos);
+
     return (
         <section
             aria-label="Resumen de préstamos"
@@ -20,31 +22,35 @@ export function TarjetasResumen({
         >
 
             {/* Capital prestado */}
-                <article className="relative min-h-32 overflow-hidden rounded-xl bg-surface-highlight p-4 md:min-h-[200px] md:p-6">
+            <article className="tarjeta-capital @container relative grid min-h-32 grid-cols-[minmax(0,max-content)_minmax(0,1fr)] grid-rows-[auto_1fr] overflow-hidden rounded-xl bg-surface-highlight md:min-h-[200px]">
 
+                <div className="espacio-isotipo pointer-events-none absolute col-start-2 col-end-3 row-start-1 row-end-3" aria-hidden="true">
                     <img
                         src={isotipoPrevo}
                         alt=""
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -right-3 -bottom-7 w-40 opacity-15 md:right-0 md:-bottom-10 md:w-32 lg:-bottom-5 lg:w-52 xl:-right-7 xl:-bottom-14 xl:w-[264px]"
+                        className="isotipo-capital absolute max-w-none opacity-15"
                     />
+                </div>
 
-                    <div className="relative z-10">
-                        <h2 className="text-base font-medium text-brand-secondary">
-                            Capital prestado
-                        </h2>
+                <div className="relative z-10 col-start-1 row-start-1 min-w-0">
+                    <h2 className="text-base font-medium text-brand-secondary">
+                        Capital prestado
+                    </h2>
 
-                        <p className="mt-2 text-[2rem]/9 font-bold text-text-primary md:text-4xl">
-                            {formatearMoneda(capitalCentavos)}
-                        </p>
-                    </div>
+                    <p
+                        className="mt-2 text-[2rem]/9 font-bold whitespace-nowrap text-text-primary md:text-4xl"
+                        data-importe-extenso={importeCapital.length >= 14 ? "" : undefined}
+                    >
+                        {importeCapital}
+                    </p>
+                </div>
 
-                </article>
+            </article>
 
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-1 md:gap-4">
+            <div className="flex min-w-0 flex-wrap gap-3 md:grid md:grid-cols-1 md:gap-4">
 
                 {/* Préstamos registrados */}
-                <Card elemento="article" variante="compacta" className="max-md:row-span-2 max-md:grid max-md:grid-rows-subgrid max-md:gap-0">
+                <Card elemento="article" variante="compacta" className="max-md:grid max-md:min-w-min max-md:flex-1 max-md:grid-rows-[1fr_auto]">
                     <h2 className="text-sm font-medium text-text-secondary">
                         Préstamos registrados
                     </h2>
@@ -55,12 +61,12 @@ export function TarjetasResumen({
                 </Card>
 
                 {/* Total a cobrar */}
-                <Card elemento="article" variante="compacta" className="max-md:row-span-2 max-md:grid max-md:grid-rows-subgrid max-md:gap-0">
+                <Card elemento="article" variante="compacta" className="max-md:grid max-md:min-w-min max-md:flex-1 max-md:grid-rows-[1fr_auto]">
                     <h2 className="text-sm font-medium text-text-secondary">
                         Total a cobrar
                     </h2>
 
-                    <p className="mt-1 text-2xl font-semibold text-text-primary">
+                    <p className="mt-1 text-2xl font-semibold whitespace-nowrap text-text-primary">
                         {formatearMoneda(totalCentavos)}
                     </p>
                 </Card>

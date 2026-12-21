@@ -12,6 +12,7 @@ import {
 
 import logoPrevo from "../../assets/branding/logo-prevo.svg";
 import { IconButton } from "../ui/IconButton";
+import { abrirDialogo, cerrarDialogo } from "../ui/cerrarDialogo";
 
 const opciones = [
     { nombre: "Préstamos", Icono: Wallet, activo: true },
@@ -60,6 +61,7 @@ function Navegacion() {
 export function Sidebar() {
     const drawer = useRef<HTMLDialogElement>(null);
     const botonMenu = useRef<HTMLButtonElement>(null);
+    const pulsacionExterior = useRef(false);
     const [menuAbierto, setMenuAbierto] = useState(false);
     const idDrawer = useId();
 
@@ -74,13 +76,16 @@ export function Sidebar() {
     }, []);
 
     function abrirMenu() {
-        drawer.current?.showModal();
+        if (!drawer.current || drawer.current.open) return;
+        abrirDialogo(drawer.current);
         setMenuAbierto(true);
     }
 
     function cerrarMenu() {
+        if (drawer.current?.open) return;
+        pulsacionExterior.current = false;
         setMenuAbierto(false);
-        botonMenu.current?.focus();
+        botonMenu.current?.focus({ preventScroll: true });
     }
 
     return (
@@ -92,12 +97,12 @@ export function Sidebar() {
                 <Navegacion />
             </aside>
 
-            <header className="border-b border-border-default bg-surface-default pt-[env(safe-area-inset-top,0px)] xl:hidden">
-                <div className="flex h-16 items-center gap-4 px-4">
+            <header className="sticky top-0 z-20 border-b border-border-default bg-surface-default pt-[env(safe-area-inset-top,0px)] xl:hidden">
+                <div className="flex h-(--altura-contenido-header) items-center gap-4 px-4">
                     <IconButton
                         ref={botonMenu}
                         icono={Menu}
-                        variante="marca"
+                        variante="navegacion"
                         aria-label="Abrir menú"
                         aria-haspopup="dialog"
                         aria-controls={idDrawer}
@@ -114,15 +119,32 @@ export function Sidebar() {
                 data-menu=""
                 aria-label="Menú de Prevo"
                 onClose={cerrarMenu}
-                className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[280px] max-w-full overflow-y-auto overscroll-contain bg-surface-default pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] text-text-primary backdrop:bg-surface-inverse/40 xl:hidden"
+                onCancel={evento => {
+                    evento.preventDefault();
+                    void cerrarDialogo(drawer.current);
+                }}
+                onPointerDown={evento => {
+                    const borde = evento.currentTarget.getBoundingClientRect();
+                    pulsacionExterior.current = evento.target === evento.currentTarget &&
+                        (evento.clientX < borde.left || evento.clientX >= borde.right);
+                }}
+                onClick={evento => {
+                    const borde = evento.currentTarget.getBoundingClientRect();
+                    if (pulsacionExterior.current && evento.target === evento.currentTarget &&
+                        (evento.clientX < borde.left || evento.clientX >= borde.right)) {
+                        void cerrarDialogo(drawer.current);
+                    }
+                    pulsacionExterior.current = false;
+                }}
+                className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[280px] max-w-full overflow-y-auto overscroll-contain bg-surface-default pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] text-text-primary backdrop:bg-black/40 xl:hidden"
             >
                 <div className="flex h-17 items-center justify-between gap-3 px-4">
                     <img src={logoPrevo} alt="Prevo" className="w-21" />
                     <IconButton
                         icono={X}
-                        variante="marca"
+                        variante="navegacion"
                         aria-label="Cerrar menú"
-                        onClick={() => drawer.current?.close()}
+                        onClick={() => void cerrarDialogo(drawer.current)}
                     />
                 </div>
                 <Navegacion />
