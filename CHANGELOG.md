@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## v0.3.1 — 2026-12-20
+
+- Validación progresiva por campo, recuperación al corregir el valor y normalización de ceros iniciales. La entrada numérica admite coma y punto decimal.
+- El resumen financiero se actualiza con monto, interés anual y plazo válidos, aunque el nombre del cliente esté pendiente.
+- Transiciones del drawer y del modal, desplazamiento suave al editar y avisos de éxito con indicador de tiempo. Las animaciones respetan la preferencia de movimiento reducido.
+- Drawer y modal con cierre por Escape o interacción exterior y devolución del foco. El modal de eliminación prioriza Cancelar al abrir y adapta el orden de las acciones según su disposición vertical u horizontal.
+- Navegación Mobile y Tablet más estable al desplazar la página y al abrir diálogos. El isotipo de la tarjeta de capital ajusta su encuadre para conservar la legibilidad del importe.
+- Se amplió la cobertura de validaciones con el Node Test Runner. Las pruebas automatizadas de interfaz y las secciones pendientes del sidebar siguen en el roadmap.
+- La persistencia sigue siendo local. Al editar simultáneamente el mismo préstamo en dos pestañas, prevalece el último guardado.
+
 ## v0.3.0
 
 Cambios principales respecto al prototipo v0.2.0.

@@ -3,7 +3,7 @@
 Aplicación web para la gestión de préstamos, diseñada
 para ofrecer una experiencia clara, sencilla y accesible.
 
-> Versión v0.3.0
+> Versión v0.3.1
 
 Consulta el [changelog](CHANGELOG.md) para ver los cambios desde el prototipo v0.2.0.
 
@@ -38,7 +38,8 @@ con HTML, CSS y JavaScript Vanilla.
 
 ## Funcionalidades disponibles
 
-- Registro, edición y eliminación de préstamos, con validación por campo, resumen dinámico, confirmación de eliminación y notificaciones de éxito.
+- Registro, edición y eliminación de préstamos, con validación progresiva por campo y resumen financiero dinámico. El resumen se actualiza con los datos financieros válidos aunque el nombre esté pendiente.
+- Confirmación de eliminación con cierre exterior o mediante teclado y foco inicial en Cancelar. Las notificaciones de éxito muestran el tiempo restante y se pausan al pasar el puntero o recibir foco. Las animaciones respetan la preferencia de movimiento reducido.
 - Dashboard responsive con navegación lateral en escritorio y header con drawer en Mobile y Tablet. Los registros se muestran en tabla o tarjetas según el ancho disponible.
 - El cálculo aplica interés simple anual y reparte los centavos sobrantes entre cuotas. Los importes se guardan como centavos enteros y las tasas como centésimas de porcentaje.
 - LocalStorage conserva los datos al recargar y sincroniza los cambios entre pestañas del mismo origen. Se mantienen la clave y el formato del prototipo, así como los identificadores válidos de registros antiguos. Si un préstamo desaparece durante una edición, el borrador queda disponible para copiarlo o cancelar.
