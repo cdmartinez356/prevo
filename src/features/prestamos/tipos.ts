@@ -1,8 +1,11 @@
-export interface DatosPrestamo {
-    prestatario: string;
+export interface DatosFinancierosPrestamo {
     montoCentavos: number;
     tasaAnualCentesimas: number;
     meses: number;
+}
+
+export interface DatosPrestamo extends DatosFinancierosPrestamo {
+    prestatario: string;
 }
 
 export interface Prestamo extends DatosPrestamo {
